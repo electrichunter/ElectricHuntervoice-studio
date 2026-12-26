@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ses Stüdyosu</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <img class="brand-mark" src="/static/favicon.svg" alt="">
+        <h1 class="brand-title" data-i18n="app.title">Ses Stüdyosu</h1>
+      </div>
+
+      <nav class="nav" id="main-nav">
+        <button type="button" class="nav-btn active" data-nav="home" data-i18n="nav.home">Ana Sayfa</button>
+        <button type="button" class="nav-btn" data-nav="lab" data-i18n="nav.lab">Ses Klonlama</button>
+        <button type="button" class="nav-btn" data-nav="studio" data-i18n="nav.studio">Ses Üretimi</button>
+        <button type="button" class="nav-btn" data-nav="system" data-i18n="nav.system">Sistem</button>
+        <button type="button" class="nav-btn" data-nav="guide" data-i18n="nav.guide">Kılavuz</button>
+        <button type="button" class="nav-btn" data-nav="specs" data-i18n="nav.specs">Teknik &amp; Modeller</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-line">
+          <span class="status-dot" id="status-dot"></span>
+          <span id="status-text" data-i18n="status.loading">Yükleniyor</span>
+        </div>
+
+        <div class="sidebar-model">
+          <span class="sidebar-model-name" id="sidebar-model-name">-</span>
+          <button type="button" class="btn" id="open-model-modal-btn" data-i18n="models.change">Model Değiştir</button>
+        </div>
+
+        <div class="segmented" id="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang="tr">TR</button>
+          <button type="button" data-lang="en">EN</button>
+          <button type="button" data-lang="de">DE</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="warning-box hidden" id="env-notice-banner" role="status"></div>
+
+      <!-- Page 0: Branded Landing Home with Live Quick TTS -->
+      <section class="page" data-page="home">
+        <div class="landing-hero">
+          <h2 class="landing-title" data-i18n="home.hero_title">Doğal Yapay Zeka Sesleriyle Metni Konuşmaya Çevir</h2>
+          <p class="landing-lead" data-i18n="home.hero_lead">Metnini yaz veya .txt dosyası yükle, hazır seslerden ya da kendi ses klonundan seç, WAV veya MP3 olarak indir.</p>
+          <div class="trust-row">
+            <span class="trust-item"><span class="check-icon">✓</span><span data-i18n="home.trust_1">Doğal Yapay Zeka Sesleri</span></span>
+            <span class="trust-item"><span class="check-icon">✓</span><span data-i18n="home.trust_2">%100 Yerel ve Gizli</span></span>
+            <span class="trust-item"><span class="check-icon">✓</span><span data-i18n="home.trust_3">Klonlama · WAV &amp; MP3</span></span>
+          </div>
+          <div class="meta-strip">
+            <span class="badge" data-i18n="home.meta_license">MIT Açık Kaynak</span>
+            <span class="badge" data-i18n="home.meta_models">4 Model · 74–94 Puan</span>
+            <span class="badge" data-i18n="home.meta_presets">8 Hazır Ses</span>
+            <span class="badge" id="home-stat-model">-</span>
+          </div>
+        </div>
+
+        <div class="quick-studio">
+          <div class="field">
+            <span class="label" data-i18n="home.upload_label">Dosya yükle</span>
+            <div class="upload-bar" id="home-txt-dropzone">
+              <span class="muted" data-i18n="home.upload_hint">.txt veya .md dosyası sürükle bırak (maks. 10.000 karakter)</span>
+              <input id="home-txt-input" type="file" accept=".txt,.md,text/plain" class="hidden">
+              <button type="button" class="btn btn-primary" id="home-txt-btn" data-i18n="home.select_file">Dosya Seç</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-row">
+              <label for="home-text" data-i18n="home.or_enter_text">Veya metin yaz</label>
+              <div class="btn-row">
+                <button type="button" class="btn" id="home-pause-add" data-i18n="home.add_pause">+ 1.5s Duraklama</button>
+                <span class="muted value-mono" id="home-chars">0 / 10.000</span>
+              </div>
+            </div>
+            <textarea id="home-text" maxlength="10000" data-i18n-placeholder="home.text_placeholder" placeholder="Seslendirmek istediğin metni buraya yaz veya yapıştır"></textarea>
+          </div>
+
+          <div class="voice-picker-row">
+            <div class="field">
+              <label for="home-voice" data-i18n="home.select_voice">Ses seç</label>
+              <select id="home-voice"></select>
+            </div>
+            <div class="field">
+              <label for="home-lang" data-i18n="studio.language">Dil</label>
+              <select id="home-lang">
+                <option value="tr">TR</option>
+                <option value="en">EN</option>
+                <option value="de">DE</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="home-speed" data-i18n="studio.speed">Hız</label>
+              <select id="home-speed">
+                <option value="0.85">0.85x</option>
+                <option value="1.0" selected>1.0x</option>
+                <option value="1.15">1.15x</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="home-progress" class="progress hidden">
+            <div class="progress-bar"></div>
+          </div>
+
+          <div class="btn-row btn-center">
+            <button type="button" class="btn btn-primary btn-lg" id="home-gen-btn" data-i18n="home.generate_btn">Ses Üret</button>
+          </div>
+
+          <div class="field hidden" id="home-result">
+            <div class="field-row">
+              <span class="label" data-i18n="studio.output">Çıktı</span>
+              <a class="btn" id="home-download-btn" href="#" download data-i18n="studio.download">İndir</a>
+            </div>
+            <div id="home-player"></div>
+          </div>
+        </div>
+
+        <div class="how-section">
+          <div class="section-head">
+            <h3 class="section-title" data-i18n="home.how_title">Metni Sese Nasıl Çevirirsin?</h3>
+            <p class="section-subtitle" data-i18n="home.how_subtitle">Üç basit adım. Tamamen kendi bilgisayarında.</p>
+          </div>
+
+          <div class="how-grid">
+            <div class="how-visual" aria-hidden="true">
+              <svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg">
+                <rect x="20" y="28" width="190" height="156" rx="12" fill="#F8F9FB" stroke="#111827" stroke-opacity="0.12" stroke-width="1.5"/>
+                <rect x="40" y="54" width="110" height="10" rx="5" fill="#111827" fill-opacity="0.16"/>
+                <rect x="40" y="76" width="142" height="8" rx="4" fill="#111827" fill-opacity="0.10"/>
+                <rect x="40" y="94" width="128" height="8" rx="4" fill="#111827" fill-opacity="0.10"/>
+                <rect x="40" y="112" width="136" height="8" rx="4" fill="#111827" fill-opacity="0.10"/>
+                <rect x="40" y="138" width="76" height="24" rx="6" fill="#FDECE8"/>
+                <rect x="52" y="147" width="52" height="6" rx="3" fill="#F05537"/>
+
+                <rect x="160" y="56" width="180" height="132" rx="12" fill="#FFFFFF" stroke="#111827" stroke-opacity="0.12" stroke-width="1.5"/>
+                <rect x="184" y="102" width="6" height="20" rx="3" fill="#111827" fill-opacity="0.18"/>
+                <rect x="198" y="90" width="6" height="44" rx="3" fill="#F05537"/>
+                <rect x="212" y="96" width="6" height="32" rx="3" fill="#F05537"/>
+                <rect x="226" y="82" width="6" height="60" rx="3" fill="#F05537"/>
+                <rect x="240" y="98" width="6" height="28" rx="3" fill="#F05537"/>
+                <rect x="254" y="86" width="6" height="52" rx="3" fill="#111827" fill-opacity="0.18"/>
+                <rect x="268" y="96" width="6" height="32" rx="3" fill="#111827" fill-opacity="0.18"/>
+                <rect x="282" y="104" width="6" height="16" rx="3" fill="#111827" fill-opacity="0.18"/>
+                <rect x="296" y="94" width="6" height="36" rx="3" fill="#111827" fill-opacity="0.18"/>
+                <rect x="310" y="102" width="6" height="20" rx="3" fill="#111827" fill-opacity="0.18"/>
+                <circle cx="250" cy="158" r="16" fill="#F05537"/>
+                <polygon points="246,151 246,165 258,158" fill="#FFFFFF"/>
+              </svg>
+            </div>
+
+            <div class="how-steps">
+              <div class="how-step">
+                <span class="step-num">1</span>
+                <p class="how-step-text"><strong data-i18n="home.step1_title">Metnini Yaz.</strong> <span data-i18n="home.step1_desc">Metni yapıştır, .txt dosyası yükle veya [bekle: 1.5s] duraklamaları ekle.</span></p>
+              </div>
+              <div class="how-step">
+                <span class="step-num">2</span>
+                <p class="how-step-text"><strong data-i18n="home.step2_title">Ses Seç veya Klonla.</strong> <span data-i18n="home.step2_desc">Ahmet, Emel gibi hazır sesleri ya da kendi klon/eğitilmiş modelini seç.</span></p>
+              </div>
+              <div class="how-step">
+                <span class="step-num">3</span>
+                <p class="how-step-text"><strong data-i18n="home.step3_title">Dinle ve İndir.</strong> <span data-i18n="home.step3_desc">Dalga formunda anında dinle, WAV veya MP3 olarak tek tıkla indir.</span></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-section" id="home-clone-roadmap">
+          <div class="section-head">
+            <h3 class="section-title" data-i18n="home.clone_title">Taklitten Gerçek Ses Klonuna: Yolun % Kaçındasın?</h3>
+            <p class="section-subtitle" data-i18n="home.clone_subtitle">Eval Loss tek başına sihirli bir sınır değildir; gerçek klon seviyesini 3 ölçüt birlikte belirler: Loss düşüşü, temiz veri süresi ve kör A/B dinleme testi.</p>
+          </div>
+
+          <div class="clone-roadmap-grid">
+            <div class="clone-stage-card">
+              <div class="model-card-head">
+                <span class="badge value-mono">%0–35</span>
+                <span class="badge" data-i18n="home.clone_s1_tag">Taklit (Zero-Shot)</span>
+              </div>
+              <h4 class="model-card-title" data-i18n="home.clone_s1_title">Referans Taklit</h4>
+              <div class="tech-strip">Eval Loss ~3.9+ · 6–15 sn</div>
+              <p class="muted" data-i18n="home.clone_s1_desc">Kısa referans sesle anında tını yakalar; tonlama ve telaffuz cümleye göre dalgalanabilir.</p>
+            </div>
+
+            <div class="clone-stage-card">
+              <div class="model-card-head">
+                <span class="badge value-mono">%35–65</span>
+                <span class="badge" data-i18n="home.clone_s2_tag">İlk LoRA</span>
+              </div>
+              <h4 class="model-card-title" data-i18n="home.clone_s2_title">Başlangıç Adaptasyonu</h4>
+              <div class="tech-strip">Eval Loss ~3.6–3.9 · 2–10 dk</div>
+              <p class="muted" data-i18n="home.clone_s2_desc">%5–10 loss düşüşü ile ses rengi oturmaya başlar; uzun metinlerde hâlâ baz modele kayma görülebilir.</p>
+            </div>
+
+            <div class="clone-stage-card">
+              <div class="model-card-head">
+                <span class="badge value-mono">%65–85</span>
+                <span class="badge" data-i18n="home.clone_s3_tag">Güçlü Klon</span>
+              </div>
+              <h4 class="model-card-title" data-i18n="home.clone_s3_title">Akıcı Benzerlik</h4>
+              <div class="tech-strip">Eval Loss ~3.2–3.6 · 15–45 dk</div>
+              <p class="muted" data-i18n="home.clone_s3_desc">%15–25 loss düşüşü, SNR ≥ 25 dB temiz kayıt ve konuşmacı benzerliği ≥ 0.80 ile tutarlı konuşma.</p>
+            </div>
+
+            <div class="clone-stage-card clone-stage-peak">
+              <div class="model-card-head">
+                <span class="delta-badge">%85–100</span>
+                <span class="badge" data-i18n="home.clone_s4_tag">Gerçek Klon</span>
+              </div>
+              <h4 class="model-card-title" data-i18n="home.clone_s4_title">Ayırt Edilemez Seviye</h4>
+              <div class="tech-strip">Eval Loss ≤ 3.0–3.2 · 60+ dk</div>
+              <p class="muted" data-i18n="home.clone_s4_desc">Farklı duygu ve vurgularla 60+ dk temiz veri, benzerlik ≥ 0.88 ve kör A/B testinde gerçek sesten ayırt edilememe.</p>
+            </div>
+          </div>
+
+          <div class="notice" data-i18n="home.clone_rule">Ölçüt notu: 8-codebook ses modellerinde Eval Loss hiçbir zaman 0'a inmez; aşırı düşük Train Loss + yükselen Eval Loss ezberleme (overfit) belirtisidir. Gerçek başarıyı % Loss düşüşü + konuşmacı benzerliği (Cosine) + kör A/B kulak testi birlikte kanıtlar.</div>
+        </div>
+
+        <div class="showcase-section">
+          <div class="section-head">
+            <h3 class="section-title" data-i18n="home.models_title">Desteklenen Modeller ve Başarı Puanları</h3>
+            <p class="section-subtitle" data-i18n="home.models_subtitle">Donanımına uygun modeli seç; başarı puanı ve teknik detaylar otomatik gösterilir.</p>
+          </div>
+          <div class="model-grid" id="home-tiers-grid"></div>
+        </div>
+
+        <div class="landing-footer">
+          <div class="btn-row btn-center">
+            <button type="button" class="btn btn-primary" id="home-go-lab-btn" data-i18n="home.cta_primary">Ses Klonlamaya Başla</button>
+            <button type="button" class="btn" id="home-go-studio-btn" data-i18n="nav.studio">Ses Üretimi</button>
+            <button type="button" class="btn" id="home-model-btn" data-i18n="models.change">Model Değiştir</button>
+            <button type="button" class="btn" id="home-go-guide-btn" data-i18n="home.cta_keys">Anahtar Kurulumu</button>
+          </div>
+          <div class="welcome-meta">
+            <span><strong data-i18n="welcome.developer">Geliştirici</strong>: Ömer Faruk Uysal</span>
+            <span><strong data-i18n="welcome.contact">E-posta</strong>: <a href="mailto:ouysal155@gmail.com">ouysal155@gmail.com</a></span>
+            <span class="badge">MIT License</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page 1: Voice Lab -->
+      <section class="page hidden" data-page="lab">
+        <h2 class="page-title" data-i18n="nav.lab">Ses Klonlama</h2>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="segmented" id="lab-mode">
+              <button type="button" data-mode="new" class="active" data-i18n="lab.mode_new">Yeni</button>
+              <button type="button" data-mode="enhance" data-i18n="lab.mode_enhance">Geliştir</button>
+              <button type="button" data-mode="trained" data-i18n="lab.mode_trained">Eğitilmiş Model</button>
+            </div>
+          </div>
+
+          <div class="field" id="lab-new-fields">
+            <div class="field-grid">
+              <div class="field">
+                <label for="lab-name" data-i18n="lab.name">Ses / Model Adı</label>
+                <input id="lab-name" type="text" data-i18n-placeholder="lab.name_model_placeholder" placeholder="omer">
+              </div>
+              <div class="field">
+                <label data-i18n="lab.gender">Cinsiyet</label>
+                <div class="segmented" id="lab-gender" role="group" aria-label="Gender">
+                  <button type="button" data-gender="male" class="active" data-i18n="lab.male">Erkek</button>
+                  <button type="button" data-gender="female" data-i18n="lab.female">Kadın</button>
+                </div>
+              </div>
+              <div class="field">
+                <label data-i18n="lab.language">Dil</label>
+                <div class="segmented" id="lab-lang" role="group" aria-label="Language">
+                  <button type="button" data-llang="tr">TR</button>
+                  <button type="button" data-llang="en">EN</button>
+                  <button type="button" data-llang="de">DE</button>
+                </div>
+              </div>
+            </div>
+            <div class="muted" data-i18n="lab.base_protected">Temel model salt okunur korunur; her profil izole klasörde saklanır.</div>
+          </div>
+
+          <div class="field hidden" id="lab-enhance-fields">
+            <label for="lab-profile-select" data-i18n="lab.profile">Profil</label>
+            <select id="lab-profile-select"></select>
+            <div id="lab-enhance-summary" class="notice hidden"></div>
+          </div>
+
+          <div class="field hidden" id="lab-trained-fields">
+            <span class="label" data-i18n="models.detected_title">Yerelde / Önbellekte Algılanan Modeller</span>
+            <div id="lab-trained-local-list" class="list"></div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="lab-model-path" data-i18n="lab.model_path">Model klasör yolu</label>
+                <input id="lab-model-path" type="text" data-i18n-placeholder="lab.model_path_placeholder" placeholder="C:\...\omerklon-v1.0.0">
+              </div>
+              <div class="field">
+                <label for="lab-model-name" data-i18n="lab.name">Ad</label>
+                <input id="lab-model-name" type="text" data-i18n-placeholder="lab.name_placeholder" placeholder="Ses adı">
+              </div>
+            </div>
+          </div>
+
+          <div class="field" id="lab-audio-fields">
+            <label data-i18n="lab.audio">Ses</label>
+            <div class="dropzone" id="lab-dropzone" tabindex="0" role="button">
+              <span data-i18n="lab.upload">Ses yükle</span>
+              <span class="muted" data-i18n="lab.upload_hint">WAV, MP3, M4A, WEBM</span>
+              <input id="lab-file-input" type="file" accept="audio/*" multiple class="hidden">
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn" id="lab-record-btn" data-i18n="lab.record">Kayıt</button>
+              <span id="lab-record-timer" class="value-mono muted hidden">00:00</span>
+            </div>
+          </div>
+
+          <div id="lab-pending" class="list hidden"></div>
+
+          <div id="lab-progress" class="progress hidden">
+            <div class="progress-bar"></div>
+          </div>
+
+          <div id="lab-result" class="notice hidden"></div>
+
+          <div class="btn-row btn-end">
+            <button type="button" class="btn btn-primary" id="lab-submit-btn" data-i18n="lab.save">Kaydet</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title" data-i18n="lab.profiles">Profiller</h3>
+            <span class="badge" id="lab-profiles-count">0</span>
+          </div>
+          <div id="lab-profiles-list" class="list"></div>
+          <div id="lab-ref-player" class="hidden"></div>
+        </div>
+      </section>
+
+      <!-- Page 2: TTS Studio -->
+      <section class="page hidden" data-page="studio">
+        <h2 class="page-title" data-i18n="nav.studio">Ses Üretimi</h2>
+
+        <div class="grid-2">
+          <div class="stack">
+            <div class="card">
+              <div class="field-row">
+                <h3 class="card-title" data-i18n="studio.presets_title">Hazır Sesler</h3>
+                <span class="muted" id="studio-presets-model" data-i18n="studio.presets_hint">Varsayılan</span>
+              </div>
+              <div id="studio-presets-grid" class="preset-grid"></div>
+            </div>
+
+            <div class="card">
+              <div class="field-grid">
+                <div class="field">
+                  <label for="studio-voice" data-i18n="studio.profile">Profil</label>
+                  <select id="studio-voice"></select>
+                </div>
+                <div class="field">
+                  <label data-i18n="studio.language">Dil</label>
+                  <div class="segmented" id="studio-lang">
+                    <button type="button" data-slang="tr">TR</button>
+                    <button type="button" data-slang="en">EN</button>
+                    <button type="button" data-slang="de">DE</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field-grid">
+                <div class="field">
+                  <div class="field-row">
+                    <label for="studio-speed" data-i18n="studio.speed">Hız</label>
+                    <span id="studio-speed-val" class="value-mono">1.00</span>
+                  </div>
+                  <input id="studio-speed" type="range" min="0.5" max="2.0" step="0.05" value="1.0">
+                </div>
+                <div class="field">
+                  <div class="field-row">
+                    <label for="studio-temp" data-i18n="studio.temperature">Tonlama</label>
+                    <span id="studio-temp-val" class="value-mono">0.0</span>
+                  </div>
+                  <input id="studio-temp" type="range" min="0.0" max="1.0" step="0.1" value="0.0">
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="field-row">
+                  <label for="studio-text" data-i18n="studio.text">Metin</label>
+                  <div class="pause-bar">
+                    <span class="muted" data-i18n="studio.pause">Duraklama</span>
+                    <select id="studio-pause-sec" aria-label="Pause seconds">
+                      <option value="0.5">0.5s</option>
+                      <option value="1">1s</option>
+                      <option value="1.5" selected>1.5s</option>
+                      <option value="2">2s</option>
+                      <option value="3">3s</option>
+                      <option value="5">5s</option>
+                    </select>
+                    <button type="button" class="btn" id="studio-pause-add" data-i18n="studio.add">Ekle</button>
+                  </div>
+                </div>
+                <textarea id="studio-text" data-i18n-placeholder="studio.text_placeholder" placeholder="Metni yazın"></textarea>
+                <div class="field-row">
+                  <span id="studio-chars" class="muted value-mono">0</span>
+                </div>
+              </div>
+
+              <div id="studio-progress" class="progress hidden">
+                <div class="progress-bar"></div>
+              </div>
+
+              <div class="btn-row btn-end">
+                <button type="button" class="btn btn-primary" id="studio-generate-btn" data-i18n="studio.generate">Üret</button>
+              </div>
+            </div>
+
+            <div class="card hidden" id="studio-result-card">
+              <div class="card-header">
+                <h3 class="card-title" data-i18n="studio.output">Çıktı</h3>
+                <a class="btn" id="studio-download-btn" href="#" download data-i18n="studio.download">İndir</a>
+              </div>
+              <div id="studio-player"></div>
+              <div id="studio-output-meta" class="muted"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title" data-i18n="studio.records">Kayıtlar</h3>
+              <button type="button" class="btn btn-danger" id="storage-clear-btn" data-i18n="studio.delete_all">Tümünü sil</button>
+            </div>
+
+            <div class="field">
+              <span class="label" data-i18n="studio.folder">Klasör</span>
+              <div class="path-box" id="storage-path">-</div>
+              <div class="btn-row">
+                <button type="button" class="btn" id="storage-copy-btn" data-i18n="studio.copy">Kopyala</button>
+                <button type="button" class="btn" id="storage-open-btn" data-i18n="studio.open">Aç</button>
+              </div>
+            </div>
+
+            <div class="storage-summary">
+              <span class="muted" data-i18n="studio.used_space">Kullanılan alan</span>
+              <div>
+                <span class="storage-size" id="storage-human">0 MB</span>
+                <span class="muted" id="storage-count"></span>
+              </div>
+            </div>
+
+            <div id="storage-list" class="list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page 3: System & Settings -->
+      <section class="page hidden" data-page="system">
+        <h2 class="page-title" data-i18n="nav.system">Sistem</h2>
+
+        <div class="grid-cards">
+          <div class="card">
+            <h3 class="card-title" data-i18n="system.hardware">Donanım</h3>
+            <div class="kv-list" id="system-hw-list"></div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title" data-i18n="system.settings">Ayarlar</h3>
+            <div class="field">
+              <label for="sys-device" data-i18n="system.device">Cihaz</label>
+              <select id="sys-device">
+                <option value="auto" data-i18n="system.auto">Otomatik</option>
+                <option value="cuda">CUDA</option>
+                <option value="mps">MPS</option>
+                <option value="cpu">CPU</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="sys-vram" data-i18n="system.vram_mode">VRAM modu</label>
+              <select id="sys-vram">
+                <option value="auto" data-i18n="system.auto">Otomatik</option>
+                <option value="normal" data-i18n="system.normal">Normal</option>
+                <option value="low" data-i18n="system.low">Düşük</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="sys-format" data-i18n="system.output_format">Çıktı formatı</label>
+              <select id="sys-format">
+                <option value="wav">WAV</option>
+                <option value="mp3">MP3</option>
+              </select>
+            </div>
+            <div class="btn-row btn-end">
+              <button type="button" class="btn btn-primary" id="sys-save-btn" data-i18n="system.save">Kaydet</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title" data-i18n="system.hf_settings_title">Hugging Face &amp; Ortam Ayarları</h3>
+            <span class="badge" id="sys-hf-token-status">-</span>
+          </div>
+          <p class="card-subtitle" data-i18n="system.hf_settings_desc">settings.json içine kaydedilir ve sonraki açılışlarda otomatik hatırlanır.</p>
+          <div class="field-grid">
+            <div class="field">
+              <label for="sys-hf-token" data-i18n="system.hf_token_label">Hugging Face Anahtarı (HF_TOKEN)</label>
+              <input id="sys-hf-token" type="password" autocomplete="off" data-i18n-placeholder="system.hf_token_placeholder" placeholder="hf_...">
+            </div>
+            <div class="field">
+              <label for="sys-hf-cache" data-i18n="system.hf_cache_input_label">Model Önbellek Klasörü (HF_HUB_CACHE)</label>
+              <input id="sys-hf-cache" type="text" data-i18n-placeholder="system.hf_cache_placeholder" placeholder="D:\hf_cache">
+            </div>
+            <div class="field">
+              <label for="sys-symlink-warn" data-i18n="system.symlink_warn_label">Windows Symlink Uyarısını Gizle</label>
+              <select id="sys-symlink-warn">
+                <option value="0" data-i18n="system.off">Kapalı</option>
+                <option value="1" data-i18n="system.on">Açık</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row btn-end">
+            <button type="button" class="btn btn-danger hidden" id="sys-hf-token-clear" data-i18n="system.hf_token_clear">Anahtarı Sil</button>
+            <button type="button" class="btn btn-primary" id="sys-hf-save-btn" data-i18n="system.save">Kaydet</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title" data-i18n="models.active">Aktif Model</h3>
+            <button type="button" class="btn" id="sys-model-btn" data-i18n="models.change">Model Değiştir</button>
+          </div>
+          <div class="kv-list" id="system-model-list"></div>
+        </div>
+
+        <div class="card" id="system-scores-card">
+          <div class="card-header">
+            <h3 class="card-title" data-i18n="system.scores_title">Model Teknik Karnesi (Otomatik)</h3>
+          </div>
+          <p class="card-subtitle" data-i18n="models.score_legend">Rakam Okuma: 1, 2, 3 gibi sayıların doğru dilde okunması · Telaffuz: kelime doğruluğu · Doğallık: tonlama ve akıcılık.</p>
+          <div class="table-wrap" id="system-score-table"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title" data-i18n="system.cache">Önbellek</h3>
+            <button type="button" class="btn" id="sys-cache-btn" data-i18n="system.clear_cache">Önbelleği temizle</button>
+          </div>
+          <div class="kv-list" id="system-size-list"></div>
+        </div>
+      </section>
+
+      <!-- Page 4: Advanced Guide -->
+      <section class="page hidden" data-page="guide">
+        <div class="page-header">
+          <h2 class="page-title" data-i18n="nav.guide">Kılavuz</h2>
+          <p class="page-subtitle" data-i18n="guide.subtitle">Anahtar kurulumu, ek paketler, model matrisi ve adım adım sorun giderme.</p>
+        </div>
+
+        <div class="guide-toolbar">
+          <div class="segmented" id="guide-tabs" role="tablist">
+            <button type="button" data-gtab="keys" class="active" data-i18n="guide.tabs.keys">Anahtar & Kurulum</button>
+            <button type="button" data-gtab="matrix" data-i18n="guide.tabs.matrix">Model & Donanım</button>
+            <button type="button" data-gtab="recording" data-i18n="guide.tabs.recording">Kayıt & Klonlama</button>
+            <button type="button" data-gtab="studio" data-i18n="guide.tabs.studio">Üretim & Duraklama</button>
+            <button type="button" data-gtab="troubleshooting" data-i18n="guide.tabs.troubleshooting">Sorun Giderme</button>
+          </div>
+          <input type="search" id="guide-search" class="guide-search" data-i18n-placeholder="guide.search_placeholder" placeholder="Kılavuzda ara">
+        </div>
+
+        <div id="guide-content" class="stack"></div>
+      </section>
+
+      <!-- Page 5: Technical Specs & Developer Inspector -->
+      <section class="page hidden" data-page="specs">
+        <div class="page-header">
+          <h2 class="page-title" data-i18n="nav.specs">Teknik &amp; Modeller</h2>
+          <p class="page-subtitle" data-i18n="specs.subtitle">Profilleriniz en üstte; eğitim raporları, mimari parametreleri, hazır ses instruct dizeleri ve teknik ölçümler.</p>
+        </div>
+
+        <div class="stack" id="specs-profiles"></div>
+
+        <div id="specs-explainer"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title" data-i18n="specs.catalog_title">Varsayılan Modeller — Teknik Parametreler</h3>
+          </div>
+          <p class="card-subtitle" data-i18n="models.score_legend">Rakam Okuma: 1, 2, 3 gibi sayıların doğru dilde okunması · Telaffuz: kelime doğruluğu · Doğallık: tonlama ve akıcılık.</p>
+          <div class="table-wrap" id="specs-catalog"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title" data-i18n="specs.presets_title">Hazır Sesler — Instruct Parametreleri</h3>
+          </div>
+          <div class="table-wrap" id="specs-presets"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title" data-i18n="specs.dev_title">Geliştirici Teknik Dökümü (JSON)</h3>
+            <button type="button" class="btn" id="specs-copy-json" data-i18n="specs.copy_json">JSON Kopyala</button>
+          </div>
+          <pre class="code-pre" id="specs-json-pre"></pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- First-run / Model Selector Modal -->
+  <div class="modal-backdrop hidden" id="model-modal" role="dialog" aria-modal="true" aria-labelledby="model-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="field">
+          <h2 class="modal-title" id="model-modal-title" data-i18n="models.modal_title">Model Seçimi</h2>
+          <p class="modal-subtitle" data-i18n="models.modal_subtitle">Başlamak için bir model seçin. Otomatik indirme yapılmaz.</p>
+        </div>
+        <button type="button" class="btn hidden" id="model-modal-close" data-i18n="models.close">Kapat</button>
+      </div>
+
+      <div class="card" id="detected-local-box">
+        <div class="card-header">
+          <h3 class="card-title" data-i18n="models.detected_title">Yerelde / Önbellekte Algılanan Modeller</h3>
+          <span class="value-mono muted" id="hf-cache-summary">-</span>
+        </div>
+        <div class="path-box" id="hf-cache-path">-</div>
+        <div class="list" id="detected-local-list"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title" data-i18n="models.import_title">Eğitilmiş Model Klasörü Ekle</h3>
+        <div class="field-grid">
+          <div class="field">
+            <label for="modal-import-path" data-i18n="lab.model_path">Model klasör yolu</label>
+            <input id="modal-import-path" type="text" data-i18n-placeholder="lab.model_path_placeholder" placeholder="C:\...\omerklon-v1.0.0">
+          </div>
+          <div class="field">
+            <label for="modal-import-name" data-i18n="lab.name">Ad</label>
+            <input id="modal-import-name" type="text" data-i18n-placeholder="lab.name_placeholder" placeholder="Ses adı">
+          </div>
+        </div>
+        <div class="btn-row btn-end">
+          <button type="button" class="btn" id="modal-import-btn" data-i18n="models.import_btn">Ekle ve Profile Aktar</button>
+        </div>
+      </div>
+
+      <div class="model-grid" id="model-cards"></div>
+      <p class="muted" data-i18n="models.score_legend">Rakam Okuma: 1, 2, 3 gibi sayıların doğru dilde okunması · Telaffuz: kelime doğruluğu · Doğallık: tonlama ve akıcılık.</p>
+
+      <div class="download-panel hidden" id="download-panel">
+        <div class="card-header">
+          <h3 class="card-title" id="dl-model-title">-</h3>
+          <span class="badge" id="dl-state-badge">-</span>
+        </div>
+
+        <div class="progress">
+          <div class="progress-fill" id="dl-progress-fill"></div>
+        </div>
+
+        <div class="telemetry-grid">
+          <div class="telemetry-item">
+            <span class="muted" data-i18n="download.progress">İlerleme</span>
+            <strong class="value-mono" id="dl-percent">0%</strong>
+          </div>
+          <div class="telemetry-item">
+            <span class="muted" data-i18n="download.files">Dosya</span>
+            <strong class="value-mono" id="dl-files">0 / 0</strong>
+          </div>
+          <div class="telemetry-item">
+            <span class="muted" data-i18n="download.size">Aktarılan / Toplam</span>
+            <strong class="value-mono" id="dl-bytes">0 MB / 0 MB</strong>
+          </div>
+          <div class="telemetry-item">
+            <span class="muted" data-i18n="download.speed_eta">Hız / ETA</span>
+            <strong class="value-mono" id="dl-speed">0 MB/s · -</strong>
+          </div>
+        </div>
+
+        <div class="muted value-mono" id="dl-current-file"></div>
+
+        <div class="warning-box hidden" id="dl-warnings"></div>
+
+        <div class="btn-row btn-end">
+          <button type="button" class="btn btn-danger hidden" id="dl-cancel-btn" data-i18n="download.cancel">İptal</button>
+          <button type="button" class="btn hidden" id="dl-retry-btn" data-i18n="download.retry">Yeniden Dene</button>
+        </div>
+      </div>
+
+      <div class="warning-box" id="modal-env-note">
+        <p data-i18n="warnings.windows_symlink">Windows'ta symlink uyarısı kopyalama moduna düşüldüğünü gösterir (diskte fazladan yer tutar). Kapatmak için HF_HUB_DISABLE_SYMLINKS_WARNING=1 ekleyin.</p>
+        <p data-i18n="warnings.hf_token_missing">İndirme koparsa veya rate limit yersen ortam değişkeni olarak HF_TOKEN tanımlayın.</p>
+      </div>
+
+      <div class="btn-row btn-end">
+        <button type="button" class="btn btn-primary" id="model-start-btn" data-i18n="models.download_and_start">İndir ve Başlat</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

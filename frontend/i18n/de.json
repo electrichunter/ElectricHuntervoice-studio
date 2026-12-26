@@ -1,0 +1,688 @@
+{
+  "app": {
+    "title": "Sprachstudio"
+  },
+  "welcome": {
+    "title": "Stimmklonen & TTS-Studio",
+    "description": "Lokales Open-Source-Studio für Stimmklonen und Sprachsynthese. Modell wählen, Profile erstellen und mit [pause: Xs] Pausen erzeugen.",
+    "developer": "Entwickler",
+    "contact": "E-Mail",
+    "local_summary": "Lokal/Cache: {count} Modelle ({size})"
+  },
+  "home": {
+    "badge": "Open Source · 100% Lokal · MIT",
+    "hero_title": "Text in natürliche KI-Sprache umwandeln",
+    "hero_lead": "Text eingeben oder .txt-Datei laden, Standardstimme oder eigenen Klon wählen und als WAV oder MP3 herunterladen.",
+    "trust_1": "Natürliche KI-Stimmen",
+    "trust_2": "100% Lokal & Privat",
+    "trust_3": "Stimmklonen · WAV & MP3",
+    "meta_license": "MIT Open Source",
+    "meta_models": "4 Modelle · 74–94 Punkte",
+    "meta_presets": "8 Standardstimmen",
+    "upload_label": "Datei laden",
+    "upload_hint": ".txt oder .md hier ablegen (max. 10.000 Zeichen)",
+    "select_file": "Datei wählen",
+    "or_enter_text": "Oder Text eingeben",
+    "add_pause": "+ 1.5s Pause",
+    "text_placeholder": "Text hier eingeben oder einfügen, um Sprache zu erzeugen",
+    "select_voice": "Stimme wählen",
+    "generate_btn": "Sprache erzeugen",
+    "how_title": "So wandelst du Text in Sprache um",
+    "how_subtitle": "Drei einfache Schritte. Komplett lokal.",
+    "cta_primary": "Stimmklonen starten",
+    "cta_models": "Alle Modelle ansehen",
+    "cta_keys": "Token-Einrichtung",
+    "stat_presets_label": "Standardstimmen",
+    "stat_presets_val": "8 Stimmen (Ahmet, Emel...)",
+    "stat_langs_label": "Sprachen",
+    "stat_privacy_label": "Datenschutz",
+    "stat_privacy_val": "100% Lokal",
+    "feat1_title": "Auto 10s-Aufteilung & Erweitern",
+    "feat1_desc": "Teilt 10–120 Min. Aufnahmen speicherschonend in saubere 10-Sekunden-Teile. Zeigt Qualitätszuwächse (+Δ) beim Erweitern automatisch.",
+    "feat2_title": "Standardstimmen & echte Pausen",
+    "feat2_desc": "Sofort mit Ahmet, Emel und 6 weiteren Standardstimmen erzeugen. [pause: 1.5s] fügt exakte Stille ein.",
+    "feat3_title": "Automatische Hardware-Erkennung",
+    "feat3_desc": "Erkennt CUDA, MPS und CPU automatisch. Aktiviert float16 und Low-VRAM-Schutz bei ≤ 6 GB VRAM.",
+    "feat4_title": "Technische Werte & Speicher",
+    "feat4_desc": "Modellwertungen, Architektur, Eval-Loss-Gewinn und SNR/RMS-Werte auf einen Blick. outputs/ live in MB/GB verwalten.",
+    "models_title": "Unterstützte Modelle & Wertungen",
+    "models_subtitle": "Wähle das passende Modell; Wertungen und Technik sind direkt sichtbar.",
+    "clone_title": "Von der Nachahmung zum echten Stimmklon: Wo stehst du?",
+    "clone_subtitle": "Eval Loss allein ist keine magische Grenze; echte Klonqualität bestimmen 3 Kriterien gemeinsam: Loss-Rückgang, saubere Datenmenge und blinder A/B-Hörtest.",
+    "clone_s1_tag": "Zero-Shot",
+    "clone_s1_title": "Referenz-Nachahmung",
+    "clone_s1_desc": "Trifft die Klangfarbe sofort aus kurzem Audio; Betonung und Aussprache schwanken je nach Satz.",
+    "clone_s2_tag": "Erstes LoRA",
+    "clone_s2_title": "Frühe Anpassung",
+    "clone_s2_desc": "5–10% Loss-Rückgang festigt die Stimme; bei längeren Texten noch leichtes Abdriften zum Basismodell.",
+    "clone_s3_tag": "Starker Klon",
+    "clone_s3_title": "Konstante Ähnlichkeit",
+    "clone_s3_desc": "15–25% Loss-Rückgang, saubere Aufnahmen (SNR ≥ 25 dB) und Sprecherähnlichkeit ≥ 0.80.",
+    "clone_s4_tag": "Echter Klon",
+    "clone_s4_title": "Kaum unterscheidbar",
+    "clone_s4_desc": "60+ Min. abwechslungsreiche, saubere Sprache, Ähnlichkeit ≥ 0.88 und bestandener blinder A/B-Hörtest.",
+    "clone_rule": "Hinweis: Bei 8-Codebook-Audiomodellen fällt Eval Loss nie auf 0; stark sinkender Train Loss bei steigendem Eval Loss zeigt Overfitting. Echte Qualität belegen % Loss-Rückgang + Cosine-Ähnlichkeit + blinder A/B-Hörtest.",
+    "steps_title": "So funktioniert es in 3 Schritten",
+    "step1_title": "Text eingeben.",
+    "step1_desc": "Text einfügen, .txt laden oder [pause: 1.5s] hinzufügen.",
+    "step2_title": "Stimme wählen oder klonen.",
+    "step2_desc": "Standardstimmen wie Ahmet und Emel oder deinen eigenen Klon nutzen.",
+    "step3_title": "Anhören & Laden.",
+    "step3_desc": "Direkt in der Wellenform abspielen und als WAV oder MP3 laden."
+  },
+  "nav": {
+    "home": "Start",
+    "lab": "Stimmklonen",
+    "studio": "TTS-Studio",
+    "system": "System",
+    "guide": "Anleitung",
+    "specs": "Technik & Modelle"
+  },
+  "status": {
+    "ready": "Bereit",
+    "loading": "Lädt",
+    "idle": "Wartet",
+    "runtime_missing": "Zusatzpaket nötig",
+    "error": "Fehler"
+  },
+  "quality": {
+    "good": "Gut",
+    "fair": "Mittel",
+    "poor": "Schwach"
+  },
+  "models": {
+    "modal_title": "Modellauswahl",
+    "modal_subtitle": "Wähle ein Modell zum Starten. Kein automatischer Download.",
+    "close": "Schließen",
+    "change": "Modell wechseln",
+    "active": "Aktives Modell",
+    "path": "Modellpfad / Repo",
+    "none_selected": "Kein Modell gewählt",
+    "download_and_start": "Laden und Starten",
+    "use_selected": "Auswahl nutzen",
+    "use_now": "Nutzen",
+    "selected_ok": "Modell gewählt",
+    "detected_title": "Lokal / Im Cache gefundene Modelle",
+    "detected_empty": "Keine lokalen oder zwischengespeicherten Modelle gefunden",
+    "cache_total": "Cache gesamt",
+    "source_local": "Lokal",
+    "source_cache": "HF-Cache",
+    "import_title": "Lokalen Modellordner hinzufügen",
+    "import_btn": "Hinzufügen & als Profil",
+    "add_profile": "Als Profil",
+    "download_now": "Laden",
+    "use_asr": "Als ASR nutzen",
+    "active_asr": "Aktives ASR",
+    "asr_selected_ok": "ASR-Modell aktualisiert",
+    "open_folder": "Ordner öffnen",
+    "delete": "Löschen",
+    "confirm_delete": "{name} ({size}) aus dem Cache löschen?",
+    "deleted_ok": "Modell gelöscht ({size} freigegeben)",
+    "downloaded_needs_pkg": "{name} geladen, aber das Python-Paket fehlt noch",
+    "role_asr": "ASR (Auto-Transkript)",
+    "role_asr_fw": "ASR (faster-whisper)",
+    "partial_cache": "Unvollständig",
+    "score": "Wertung",
+    "score_breakdown": "Teilwerte",
+    "score_numbers": "Zahlenlesen (1-2-3)",
+    "score_pron": "Aussprache",
+    "score_prosody": "Natürlichkeit",
+    "score_legend": "Zahlenlesen: Zahlen (1, 2, 3) in der richtigen Sprache · Aussprache: Wortgenauigkeit · Natürlichkeit: Betonung & Fluss.",
+    "specs": "Technik",
+    "params": "Parameter",
+    "rtf": "RTF",
+    "arch": "Architektur",
+    "tier_col": "Stufe",
+    "name_col": "Modell",
+    "pkg_desc": "Dieses Modell benötigt ein zusätzliches Python-Paket. Befehl kopieren und im Terminal ausführen oder OmniVoice wählen.",
+    "size": "Geschätzte Größe",
+    "vram_clone": "Klonen VRAM",
+    "vram_gen": "Erzeugen VRAM",
+    "min_record": "Min. Aufnahme",
+    "usage": "Empfohlen für",
+    "low_vram_warn": "Wenig VRAM Warnung",
+    "runtime_missing": "Zusatzpaket nötig",
+    "tiers": {
+      "weak": "Leicht",
+      "mid1": "Mittel 1",
+      "mid2": "Mittel 2",
+      "advanced": "Profi"
+    },
+    "status": {
+      "not_downloaded": "Nicht geladen",
+      "downloading": "Lädt",
+      "ready": "Bereit",
+      "cached": "Im Cache"
+    },
+    "usage_lite": "Schnelle Tests, wenig Speicher",
+    "usage_mid1": "Tägliche mehrsprachige Nutzung",
+    "usage_mid2": "Starke Betonung und Natürlichkeit",
+    "usage_pro": "High-VRAM Studioqualität"
+  },
+  "download": {
+    "progress": "Fortschritt",
+    "files": "Dateien",
+    "size": "Übertragen / Gesamt",
+    "speed_eta": "Tempo / ETA",
+    "cancel": "Abbrechen",
+    "retry": "Erneut",
+    "completed": "Modell bereit, Studio wird geöffnet",
+    "states": {
+      "idle": "Wartet",
+      "queued": "Warteschlange",
+      "downloading": "Lädt",
+      "done": "Fertig",
+      "cancelled": "Abgebrochen",
+      "error": "Fehler"
+    }
+  },
+  "warnings": {
+    "env_banner_title": "System- / Download-Hinweise",
+    "runtime_banner_title": "Modell-Laufzeithinweis",
+    "open_guide": "Wie beheben?",
+    "runtime_missing_detail": "{model} wurde geladen, benötigt aber ein Zusatzpaket: {cmd} — Oder wechsle sofort zum vorinstallierten OmniVoice.",
+    "windows_symlink": "Unter Windows bedeutet die Symlink-Warnung den Kopiermodus (mehr Speicher). Zum Ausblenden: Start → 'Umgebungsvariablen' → Benutzervariablen → Neu → Name: HF_HUB_DISABLE_SYMLINKS_WARNING, Wert: 1 (danach App neu starten).",
+    "hf_token_missing": "Bei Abbrüchen oder Rate Limits: Read-Token unter huggingface.co/settings/tokens erstellen → Start → 'Umgebungsvariablen' → Benutzervariablen → Neu → Name: HF_TOKEN, Wert: hf_... (danach App neu starten)."
+  },
+  "lab": {
+    "mode_new": "Neu",
+    "mode_enhance": "Erweitern",
+    "mode_trained": "Lokales Modell",
+    "model_path": "Modellordner-Pfad",
+    "model_path_placeholder": "C:\\...\\omerklon-v1.0.0",
+    "add_to_profile": "Als Profil",
+    "trained_badge": "Lokales Modell",
+    "auto_split_hint": "{sec}s Aufteilung (~{count} Teile)",
+    "auto_split_done": "{count} Teile ({sec}s)",
+    "score": "Wertung",
+    "quality_gain": "Zuwachs",
+    "run_benchmark": "Bewerten",
+    "name": "Name",
+    "name_placeholder": "Stimmname",
+    "name_model_placeholder": "omer",
+    "gender": "Geschlecht",
+    "male": "Männlich",
+    "female": "Weiblich",
+    "language": "Sprache",
+    "base_protected": "Basismodell bleibt schreibgeschützt; jedes Profil liegt in einem isolierten Ordner.",
+    "profile": "Profil",
+    "audio": "Audio",
+    "upload": "Audio laden",
+    "upload_hint": "WAV, MP3, M4A, WEBM",
+    "record": "Aufnehmen",
+    "stop": "Stopp",
+    "save": "Speichern",
+    "update": "Aktualisieren",
+    "profiles": "Profile",
+    "no_profiles": "Noch keine Profile",
+    "samples": "Aufnahmen",
+    "before": "Vorher",
+    "after": "Nachher",
+    "listen": "Anhören",
+    "enhance": "Erweitern",
+    "delete": "Löschen",
+    "remove": "Entfernen",
+    "saved": "Profil gespeichert",
+    "updated": "Profil aktualisiert",
+    "confirm_delete": "Löschen?",
+    "sec": "s"
+  },
+  "studio": {
+    "presets_title": "Standardstimmen",
+    "presets_hint": "Vorgabe",
+    "group_presets": "Standardstimmen (Vorgabe)",
+    "group_voices": "Meine Profile",
+    "profile": "Profil",
+    "no_voice": "Erst Profil anlegen",
+    "language": "Sprache",
+    "speed": "Tempo",
+    "temperature": "Betonung",
+    "text": "Text",
+    "text_placeholder": "Text eingeben",
+    "pause": "Pause",
+    "add": "Einfügen",
+    "generate": "Erzeugen",
+    "output": "Ausgabe",
+    "download": "Laden",
+    "play": "Abspielen",
+    "records": "Aufnahmen",
+    "folder": "Ordner",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "open": "Öffnen",
+    "used_space": "Belegter Speicher",
+    "files": "Dateien",
+    "delete": "Löschen",
+    "delete_all": "Alle löschen",
+    "empty": "Noch keine Dateien",
+    "confirm_delete": "Löschen?",
+    "confirm_delete_all": "Alle Dateien löschen?",
+    "pause_tag": "pause",
+    "chars": "Zeichen",
+    "duration": "Dauer",
+    "sec": "s",
+    "mp3_fallback": "Kein ffmpeg; als WAV gespeichert"
+  },
+  "system": {
+    "hardware": "Hardware",
+    "settings": "Einstellungen",
+    "device": "Gerät",
+    "vram_mode": "VRAM-Modus",
+    "auto": "Auto",
+    "normal": "Normal",
+    "low": "Niedrig",
+    "output_format": "Ausgabeformat",
+    "save": "Speichern",
+    "saved": "Gespeichert",
+    "cache": "Cache",
+    "clear_cache": "Cache leeren",
+    "cleared": "Geleert: {size}",
+    "gpu": "GPU",
+    "none": "Keine",
+    "vram": "VRAM",
+    "cpu": "CPU",
+    "cores": "Kerne",
+    "ram": "RAM",
+    "torch": "PyTorch",
+    "active_device": "Aktives Gerät",
+    "dtype": "Datentyp",
+    "low_vram": "Wenig VRAM",
+    "on": "Ein",
+    "off": "Aus",
+    "temp_size": "Temporäre Dateien",
+    "voices_size": "Stimmprofile",
+    "outputs_size": "Ausgaben",
+    "hf_cache_path": "HF-Cache-Pfad",
+    "hf_cache_size": "HF-Cache-Größe",
+    "scores_title": "Modell-Technik-Übersicht (Auto)",
+    "hf_settings_title": "Hugging Face & Umgebungseinstellungen",
+    "hf_settings_desc": "Wird in settings.json gespeichert und beim nächsten Start automatisch geladen.",
+    "hf_token_label": "Hugging Face Token (HF_TOKEN)",
+    "hf_token_placeholder": "hf_...",
+    "hf_token_saved": "Gespeichert",
+    "hf_token_unset": "Nicht gesetzt",
+    "hf_token_clear": "Token löschen",
+    "hf_cache_input_label": "Modell-Cache-Ordner (HF_HUB_CACHE)",
+    "hf_cache_placeholder": "D:\\hf_cache (leer = Standard)",
+    "symlink_warn_label": "Windows-Symlink-Warnung ausblenden"
+  },
+  "guide": {
+    "subtitle": "Token-Setup, Zusatzpakete, Modellmatrix und Schritt-für-Schritt-Hilfe.",
+    "search_placeholder": "Anleitung durchsuchen",
+    "no_results": "Keine Treffer.",
+    "tabs": {
+      "keys": "Schlüssel & Setup",
+      "matrix": "Modell & Hardware",
+      "recording": "Aufnahme & Klonen",
+      "studio": "Ausgabe & Pausen",
+      "troubleshooting": "Fehlerbehebung"
+    },
+    "matrix": {
+      "title": "Modell- und Hardware-Matrix",
+      "headers": [
+        "Stufe",
+        "Modell",
+        "Speicher",
+        "Klonen VRAM",
+        "Erzeugen VRAM",
+        "Min / Ideal",
+        "Tempo (CPU / GPU)"
+      ],
+      "rows": [
+        ["Leicht", "OpenVoice V2 Lite", "0.13 GB", "~1–2 GB", "~1–2 GB", "3 s / 6–10 s", "Mittel / Sehr schnell"],
+        ["Mittel 1", "XTTS-v2 Multilingual", "2.09 GB", "~2–4 GB", "~3–4 GB", "6 s / 10–15 s", "Langsam / Schnell"],
+        ["Mittel 2", "OmniVoice", "3.27 GB", "~3–4 GB", "~3–5 GB", "3 s / 6–12 s", "Langsam / Schnell"],
+        ["Profi", "Chatterbox Studio", "13.87 GB", "~6–8 GB", "~8–12 GB", "6 s / 10–20 s", "Sehr langsam / Mittel"]
+      ]
+    },
+    "sections": {
+      "keys": [
+        {
+          "title": "0. Erforderliche Python-Version & Hinweis zur Trainingsdauer",
+          "items": [
+            "Empfohlen: Python 3.11 (Python 3.10 und 3.11 werden vollständig unterstützt).",
+            "Python 3.12+ kann bei einigen TTS-Paketen (z. B. XTTS-v2 / TTS) zu Installationsfehlern führen.",
+            "Version im Terminal prüfen: python --version",
+            "Hinweis zur Trainingsdauer: Modell- oder LoRA-Training kann je nach GPU und Datenmenge lange dauern (~5–15 Min. auf 4–6 GB GPUs, Stunden auf großen Datensätzen oder CPU). Fenster bis zum Abschluss offen lassen; für sofortige Ergebnisse zuerst Stimmklonen nutzen."
+          ]
+        },
+        {
+          "title": "1. Hugging Face Token (HF_TOKEN) erstellen",
+          "items": [
+            "Kostenloses Konto auf huggingface.co anlegen und anmelden.",
+            "Profil → Settings → Access Tokens (oder huggingface.co/settings/tokens) öffnen.",
+            "\"Create new token\" klicken, \"Read\" wählen, Namen vergeben und erstellen.",
+            "Das hf_... Token kopieren und geheim halten."
+          ]
+        },
+        {
+          "title": "2. Schlüssel im System hinterlegen",
+          "items": [
+            "Windows (Dauerhaft - GUI): Suche \"Umgebungsvariablen\" → \"Umgebungsvariablen...\" → Benutzervariablen \"Neu...\" → Name: HF_TOKEN, Wert: hf_... → OK.",
+            "Windows (PowerShell): $env:HF_TOKEN=\"hf_DEIN_TOKEN\"",
+            "Windows (CMD): set HF_TOKEN=hf_DEIN_TOKEN",
+            "macOS / Linux: export HF_TOKEN=\"hf_DEIN_TOKEN\" (dauerhaft in ~/.bashrc oder ~/.zshrc).",
+            "Für Windows-Symlink-Warnungen zusätzlich HF_HUB_DISABLE_SYMLINKS_WARNING = 1 setzen.",
+            "Danach das Server-Fenster neu starten."
+          ]
+        },
+        {
+          "title": "3. Zusatzpakete — Modellweise Installation",
+          "items": [
+            "OmniVoice (Mittel 2): Bereits INSTALLIERT; kein Zusatzpaket nötig.",
+            "OpenVoice V2 Lite (Leicht): pip install git+https://github.com/myshell-ai/OpenVoice.git  |  Test: python -c \"import openvoice\"",
+            "XTTS-v2 Multilingual (Mittel 1): pip install TTS  |  Test: python -c \"import TTS\"  (Python 3.10–3.11 empfohlen).",
+            "Chatterbox Studio (Profi): pip install chatterbox-tts  |  Test: python -c \"import chatterbox\"  (≥ 8 GB VRAM empfohlen).",
+            "Wichtig: pip im Python-venv der App ausführen und die App danach neu starten."
+          ]
+        },
+        {
+          "title": "4. Optionale Umgebungsvariablen",
+          "items": [
+            "HF_HUB_CACHE: Eigener Cache-Ordner für Modelle (z. B. D:\\hf_cache).",
+            "STUDIO_PORT: Fester Server-Port (Standard: automatisch 7860–7899).",
+            "STUDIO_MODEL: Lokaler Modellordner oder Hugging Face Repo-ID.",
+            "STUDIO_DATA_DIR: Eigener Ordner für Profile, Ausgaben und Einstellungen."
+          ]
+        }
+      ],
+      "recording": [
+        {
+          "title": "Dauer & Umgebung",
+          "items": [
+            "Mindestdauer: 3–6 s je nach Modell.",
+            "Ideal: 6–15 s saubere Sprache.",
+            "Ruhiger Raum ohne Hall; Lüfter ausschalten.",
+            "15–20 cm Abstand zum Mikrofon einhalten.",
+            "Nur eine Stimme; keine Musik oder Nebengeräusche."
+          ]
+        },
+        {
+          "title": "Bereinigung & Erweitern",
+          "items": [
+            "Stille am Anfang/Ende wird automatisch entfernt.",
+            "Rauschunterdrückung läuft bei niedrigem SNR automatisch.",
+            "Bei Mittel/Schwach eine sauberere Aufnahme hinzufügen.",
+            "Mit Stimmklonen → Erweitern bestehende Profile stärken.",
+            "Beste Aufnahmen werden zu einer 15-s-Referenz kombiniert."
+          ]
+        }
+      ],
+      "studio": [
+        {
+          "title": "Pausen & Betonung",
+          "items": [
+            "[pause: 1.5s] erzeugt echte Stille im Text.",
+            "Schnellwahl: Sekunden wählen und Einfügen klicken.",
+            "Unterstützte Tags: bekle, pause, wait, warte, break (0–30 s).",
+            "Tempo (speed): 0.9–1.1 klingt am natürlichsten.",
+            "Betonung (temperature): 0.0 konsistent, 0.3–0.6 lebendiger."
+          ]
+        },
+        {
+          "title": "Lange Texte & Speicher",
+          "items": [
+            "Sehr lange Texte absatzweise erzeugen.",
+            "Dateien liegen in outputs/ mit Live-MB/GB-Anzeige.",
+            "Alte Dateien einzeln oder mit Alle löschen entfernen."
+          ]
+        }
+      ],
+      "troubleshooting": [
+        {
+          "title": "1. Download hängt oder 429 Rate Limit",
+          "items": [
+            "Öffne huggingface.co/settings/tokens im Browser.",
+            "Klicke auf \"New token\", wähle \"Read\" und kopiere den Token.",
+            "Suche in Windows nach \"Umgebungsvariablen\" und öffne sie.",
+            "Füge eine neue Variable hinzu: Name HF_TOKEN, Wert dein Token.",
+            "Starte die App neu und klicke auf Erneut."
+          ]
+        },
+        {
+          "title": "2. Windows-Symlink-Warnung",
+          "items": [
+            "Kein Absturz: Windows kopiert Dateien statt sie zu verlinken (mehr Speicherverbrauch).",
+            "Zum Ausblenden: Umgebungsvariablen → Neu: HF_HUB_DISABLE_SYMLINKS_WARNING = 1.",
+            "App neu starten."
+          ]
+        },
+        {
+          "title": "3. Grafikspeicher voll (OOM) / Sehr langsam",
+          "items": [
+            "Öffne links die Seite System.",
+            "Wähle VRAM-Modus → Niedrig und klicke Speichern.",
+            "Falls weiterhin langsam: Modell wechseln → OmniVoice oder OpenVoice V2 Lite wählen.",
+            "Schließe Spiele oder andere GPU-Programme."
+          ]
+        },
+        {
+          "title": "4. Stimme klingt roboterhaft oder kaputt",
+          "items": [
+            "In einem ruhigen Raum (Lüfter/TV aus) 15–20 cm vom Mikrofon aufnehmen.",
+            "10–15 Sekunden allein und natürlich sprechen.",
+            "Gehe zu Stimmklonen → Erweitern.",
+            "Profil wählen, neue Aufnahme laden und Aktualisieren klicken."
+          ]
+        },
+        {
+          "title": "5. WAV statt MP3 gespeichert",
+          "items": [
+            "Öffne die Eingabeaufforderung (cmd).",
+            "Eingeben und Enter drücken: winget install Gyan.FFmpeg",
+            "Danach die App neu starten."
+          ]
+        },
+        {
+          "title": "6. Festplatte ist voll",
+          "items": [
+            "Alte Audios: TTS-Studio → Aufnahmen → Alle löschen.",
+            "Große Modelle: Start → Ordner öffnen neben dem ungenutzten Modell.",
+            "Lösche den Ordner in C:\\Users\\<Name>\\.cache\\huggingface\\hub."
+          ]
+        },
+        {
+          "title": "7. Hinweis \"Zusatzpaket nötig\"",
+          "items": [
+            "Dieses Modell benötigt ein zusätzliches Python-Paket.",
+            "Sofort einsatzbereit ist OmniVoice (bereits installiert).",
+            "Für das andere Modell im Terminal das passende pip install ausführen."
+          ]
+        }
+      ]
+    }
+  },
+  "presets": {
+    "auto": "Standard",
+    "styles": {
+      "auto": "Auto",
+      "ahmet": "Männlich · Mittel",
+      "emel": "Weiblich · Mittel",
+      "kemal": "Männlich · Tief",
+      "zeynep": "Weiblich · Tief",
+      "deniz": "Weiblich · Hoch",
+      "can": "Männlich · Jung",
+      "fisilti": "Weiblich · Flüstern",
+      "lite_neutral": "Neutral · Schnell",
+      "lite_warm": "Freundlich · Warm",
+      "lite_whisper": "Flüstern · Sanft",
+      "xtts_claribel": "Weiblich · Warm",
+      "xtts_damien": "Männlich · Tief",
+      "xtts_ana": "Weiblich · Hell",
+      "xtts_craig": "Männlich · Mittel",
+      "pro_narrator": "Männlich · Erzähler",
+      "pro_warm": "Weiblich · Warm",
+      "pro_expressive": "Ausdrucksstark · Studio"
+    }
+  },
+  "benchmark": {
+    "title": "Modell-Bewertung",
+    "target": "Ziel",
+    "run": "Test starten",
+    "done": "Bewertung fertig",
+    "type_model": "Modell",
+    "type_voice": "Profil",
+    "expected": "Erwartet",
+    "heard": "Erkannt (ASR)",
+    "drift_detected": "Falsche Sprache erkannt",
+    "drift_short": "Sprachfehler",
+    "probes": {
+      "numbers": "Zahlen (1 2 3)",
+      "pronunciation": "Aussprache",
+      "punctuation": "Satzzeichen",
+      "pause": "Pause"
+    },
+    "penalties": {
+      "wrong_language_numbers": "Zahlen falsche Sprache (-45)",
+      "wrong_language": "Falsche Sprache (-35)",
+      "pause_mismatch": "Pause ungenau (-30)",
+      "audio_anomaly": "Stumm / fehlerhaft (-40)",
+      "audio_clipping": "Übersteuert (-15)"
+    }
+  },
+  "specs": {
+    "subtitle": "Deine Profile oben; Trainingsberichte, Architekturparameter, Preset-Instructs und technische Messwerte.",
+    "profiles_title": "Meine Profile — Messwerte & Architektur",
+    "catalog_title": "Standardmodelle — Technische Parameter",
+    "presets_title": "Standardstimmen — Instruct-Parameter",
+    "dev_title": "Entwickler-Datenabzug (JSON)",
+    "copy_json": "JSON kopieren",
+    "type_cloned": "Klon-Profil",
+    "use_in_studio": "Im Studio nutzen",
+    "train_duration": "Trainingszeit",
+    "weights_size": "Gewichtsgröße",
+    "dtype": "Datentyp",
+    "sample_rate": "Abtastrate",
+    "samples": "Samples",
+    "ref_duration": "Ref.-Dauer",
+    "version": "Version",
+    "arch_title": "Modellarchitektur (config.json)",
+    "epoch_history": "Loss-Verlauf je Epoche",
+    "version_history": "Versions-Qualitätsverlauf",
+    "frozen_pct": "{pct}% eingefroren",
+    "epoch_note": "Train Loss zeigt den Trainingsverlust, Eval Loss den Validierungsverlust. Ein negativer Gap (Eval − Train) deutet auf ein etwas leichteres Eval-Set oder Dropout/Regularisierung hin.",
+    "ab_note": "Ähnliche Base-/Trained-Dauer und RMS bestätigen stabile Lautstärke und Geschwindigkeit; den Klangcharakter prüft man am besten per blindem A/B-Hörtest.",
+    "explainer_title": "Für Interessierte: Was diese technischen Werte bedeuten",
+    "explainer_subtitle": "Badges, 8 Trainingsmetriken, config.json-Architektur, Epoch-Loss/Gap und A/B-Test-Lesart.",
+    "explainer_toggle": "Ein- / Ausblenden",
+    "hints": {
+      "params": "Gesamtzahl der Gewichte im Basismodell",
+      "lora": "Trainierter Adapter-Anteil; Rest bleibt eingefroren",
+      "eval_loss": "Verlustrückgang im Validierungsset",
+      "epoch_samples": "Vollständige Durchläufe über Trainingsbeispiele",
+      "peak_vram": "Maximaler GPU-Speicher während des Trainings",
+      "train_duration": "Gesamte Trainingslaufzeit",
+      "weights_size": "Modell-/Ausgabegröße auf der Festplatte",
+      "dtype": "16-Bit-Rechengenauigkeit im Training",
+      "score": "Regelbasierter/heuristischer Qualitätswert",
+      "snr": "Signal-Rausch-Verhältnis (höher ist sauberer)",
+      "rms": "Mittlere Lautstärke (dBFS)",
+      "clip": "Übersteuerungs-/Clipping-Anteil",
+      "sample_rate": "Abtastwerte pro Sekunde",
+      "samples": "Anzahl der Audiosamples im Profil",
+      "ref_duration": "Gesamtdauer der gewählten Referenz",
+      "version": "Versionsnummer des Profils",
+      "arch_backbone": "Backbone erzeugt Audio-Tokens als causal LM",
+      "arch_layers": "Anzahl der Transformer-Schichten",
+      "arch_hidden": "Schichtbreite (Embedding-/Hidden-Größe)",
+      "arch_heads": "Grouped-Query Attention (GQA) Speicher/Tempo-Balance",
+      "arch_head_dim": "Dimension je Head und MLP/FFN-Zwischengröße",
+      "arch_vocab": "Wortschatzgröße des Text-Tokenizers",
+      "arch_context": "Maximales Kontextfenster (Tokens)",
+      "arch_codebooks": "Quantisierungsschichten und Vokabular je Codebook",
+      "arch_weights": "Gewichtung: grobe Akustik → feine Details",
+      "arch_transformers": "Verwendete Hugging Face Transformers-Version"
+    },
+    "explainer_sections": [
+      {
+        "title": "Kopfbereich & Badges",
+        "items": [
+          { "term": "Modell- / Profilname", "desc": "Anzeigename des trainierten oder geklonten Stimmprofils (z. B. omerklon-v1.0.0)." },
+          { "term": "Kurz-ID / Hash", "desc": "Eindeutige Kennung zur Konfliktvermeidung und Versionsverfolgung (z. B. omerklon-v1-0-0-c7f4)." },
+          { "term": "Lokales Modell", "desc": "Zeigt an, dass es sich um einen lokal eingebundenen Modellordner statt des Basismodells handelt." },
+          { "term": "Wertung (z. B. 90/100)", "desc": "Regelbasierte/heuristische UI-Wertung (VRAM, Loss-Rückgang, Abschluss); ersetzt keinen Hörtest." },
+          { "term": "+X% Loss", "desc": "Prozentuale Verbesserung (Rückgang) des Eval Loss vom Start bis zur besten Epoche." },
+          { "term": "Im Studio nutzen / Erweitern", "desc": "Lädt das Profil direkt in die Sprachausgabe oder startet eine neue Version." }
+        ]
+      },
+      {
+        "title": "Trainingskarten (8 Metriken)",
+        "items": [
+          { "term": "Parameter", "desc": "Gesamtzahl der Parameter im Basismodell (z. B. 617.6M)." },
+          { "term": "LoRA", "desc": "Trainierter Adapter-Anteil (z. B. 5.05M = 0,82%); der Rest (99,18%) bleibt eingefroren." },
+          { "term": "Eval Loss", "desc": "Verlustrückgang im Validierungsset (Start → beste Epoche)." },
+          { "term": "Epoche / Beispiele", "desc": "Anzahl der kompletten Durchläufe über alle Trainingsbeispiele." },
+          { "term": "Peak VRAM", "desc": "Höchster gemessener GPU-Speicherbedarf im Training." },
+          { "term": "Trainingszeit", "desc": "Gesamtdauer des Trainingslaufs." },
+          { "term": "Gewichtsgröße", "desc": "Speichergröße des gespeicherten Modells auf der Festplatte." },
+          { "term": "Datentyp", "desc": "Stabile 16-Bit-Genauigkeit (bfloat16 / float16)." }
+        ]
+      },
+      {
+        "title": "Modellarchitektur (config.json)",
+        "items": [
+          { "term": "Architecture", "desc": "Backbone, das Audio-Tokens per causal LM erzeugt (z. B. OmniVoice / Qwen3ForCausalLM)." },
+          { "term": "Hidden Layers", "desc": "Tiefe der Transformer-Schichten." },
+          { "term": "Hidden Size", "desc": "Breite der Schichten (Embedding-/Hidden-Vektorgröße)." },
+          { "term": "Attention / KV Heads", "desc": "Grouped-Query Attention (GQA) für ausgewogene Speicher-/Tempo-Bilanz." },
+          { "term": "Head Dim / Intermediate", "desc": "Dimension je Head und MLP/FFN-Zwischengröße." },
+          { "term": "Text Vocab", "desc": "Wortschatzgröße des Text-Tokenizers." },
+          { "term": "Max Context", "desc": "Maximales Token-Kontextfenster." },
+          { "term": "Audio Codebooks", "desc": "Diskrete Quantisierungsschichten für Audio und deren Vokabular." },
+          { "term": "Codebook Weights", "desc": "Höheres Gewicht auf frühen Codebooks (grobe Akustik), niedrigeres auf späteren (feine Details)." },
+          { "term": "Transformers", "desc": "Verwendete Hugging Face Transformers-Version." }
+        ]
+      },
+      {
+        "title": "Loss-Verlauf je Epoche",
+        "items": [
+          { "term": "Train Loss", "desc": "Trainingsverlust. Ein Anstieg in der letzten Epoche deutet auf Sättigung oder Overfitting hin." },
+          { "term": "Eval Loss", "desc": "Validierungsverlust. Wenn er kaum noch fällt, bringen weitere Epochen meist nichts." },
+          { "term": "Gap (Eval − Train)", "desc": "Generalisierungslücke. Negative Werte zeigen ein etwas leichteres Eval-Set oder Dropout/Regularisierung." }
+        ]
+      },
+      {
+        "title": "Untere Zeile: A/B-Test",
+        "items": [
+          { "term": "Base Dauer · RMS", "desc": "Dauer und mittlere Lautstärke (RMS) des untrainierten Basismodells." },
+          { "term": "Trained Dauer · RMS", "desc": "Dauer und RMS des trainierten Modells." },
+          { "term": "Bedeutung naher Werte", "desc": "Ähnliche Werte zeigen stabile Lautstärke/Dauer, belegen aber nicht allein die Klangänderung." }
+        ]
+      },
+      {
+        "title": "Kritische Lesehinweise",
+        "items": [
+          { "term": "Plateau-Erkennung", "desc": "Stagniert Eval Loss bei steigendem Train Loss, helfen Datenbereinigung/-erweiterung oder lr-Anpassung statt mehr Epochen." },
+          { "term": "Heuristik vs. Hörtest", "desc": "Eine hohe UI-Wertung kann bei hohem Loss täuschen; blinden A/B-Hörtest durchführen." },
+          { "term": "Isolierte Versionierung", "desc": "Jedes Profil liegt im eigenen Ordner; das Basismodell bleibt schreibgeschützt." }
+        ]
+      }
+    ]
+  },
+  "errors": {
+    "voice_not_found": "Profil nicht gefunden",
+    "name_required": "Name erforderlich",
+    "no_audio": "Audiodatei hinzufügen",
+    "audio_unreadable": "Audio unlesbar",
+    "audio_too_short": "Audio zu kurz",
+    "text_required": "Text erforderlich",
+    "invalid_filename": "Ungültiger Dateiname",
+    "file_not_found": "Datei nicht gefunden",
+    "device_unavailable": "Gerät nicht verfügbar",
+    "engine_error": "Engine-Fehler",
+    "invalid_setting": "Ungültige Einstellung",
+    "mic_denied": "Mikrofonzugriff verweigert",
+    "network": "Netzwerkfehler",
+    "model_not_found": "Modell nicht gefunden",
+    "model_not_downloaded": "Modell zuerst herunterladen",
+    "download_in_progress": "Ein weiterer Download läuft bereits",
+    "download_error": "Download fehlgeschlagen",
+    "rate_limit": "Hugging Face Rate Limit (429). HF_TOKEN setzen.",
+    "auth_error": "Zugriff verweigert (401/403). HF_TOKEN prüfen.",
+    "network_error": "Netzwerkverbindung unterbrochen. Erneut versuchen.",
+    "runtime_not_installed": "Python-Paket für dieses Modell fehlt",
+    "invalid_model_dir": "Gültiger Modellordner nötig (config.json + Gewichte)",
+    "invalid_gender": "Ungültige Geschlechtsauswahl",
+    "base_model_readonly": "Basismodell ist schreibgeschützt und kann nicht geändert werden"
+  }
+}

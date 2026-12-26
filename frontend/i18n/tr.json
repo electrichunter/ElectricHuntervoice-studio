@@ -1,0 +1,688 @@
+{
+  "app": {
+    "title": "Ses Stüdyosu"
+  },
+  "welcome": {
+    "title": "Ses Klonlama & TTS Stüdyosu",
+    "description": "Yerel çalışan, açık kaynak ses klonlama ve metin okuma stüdyosu. Modelinizi seçin, ses profili oluşturun ve [bekle: Xs] duraklamalarıyla ses üretin.",
+    "developer": "Geliştirici",
+    "contact": "E-posta",
+    "local_summary": "Yerel/önbellek: {count} model ({size})"
+  },
+  "home": {
+    "badge": "Açık Kaynak · %100 Yerel · MIT",
+    "hero_title": "Doğal Yapay Zeka Sesleriyle Metni Konuşmaya Çevir",
+    "hero_lead": "Metnini yaz veya .txt dosyası yükle, hazır seslerden ya da kendi ses klonundan seç, WAV veya MP3 olarak indir.",
+    "trust_1": "Doğal Yapay Zeka Sesleri",
+    "trust_2": "%100 Yerel ve Gizli",
+    "trust_3": "Klonlama · WAV & MP3",
+    "meta_license": "MIT Açık Kaynak",
+    "meta_models": "4 Model · 74–94 Puan",
+    "meta_presets": "8 Hazır Ses",
+    "upload_label": "Dosya yükle",
+    "upload_hint": ".txt veya .md dosyası sürükle bırak (maks. 10.000 karakter)",
+    "select_file": "Dosya Seç",
+    "or_enter_text": "Veya metin yaz",
+    "add_pause": "+ 1.5s Duraklama",
+    "text_placeholder": "Seslendirmek istediğin metni buraya yaz veya yapıştır",
+    "select_voice": "Ses seç",
+    "generate_btn": "Ses Üret",
+    "how_title": "Metni Sese Nasıl Çevirirsin?",
+    "how_subtitle": "Üç basit adım. Tamamen kendi bilgisayarında.",
+    "cta_primary": "Ses Klonlamaya Başla",
+    "cta_models": "Tüm Modelleri Gör",
+    "cta_keys": "Anahtar Kurulumu",
+    "stat_presets_label": "Hazır Ses",
+    "stat_presets_val": "8 Ses (Ahmet, Emel...)",
+    "stat_langs_label": "Diller",
+    "stat_privacy_label": "Gizlilik",
+    "stat_privacy_val": "%100 Yerel",
+    "feat1_title": "Otomatik 10 sn Parçalama & Geliştirme",
+    "feat1_desc": "10–120 dk kayıtları belleği şişirmeden 10'ar saniyelik temiz parçalara böler. Geliştir moduyla mevcut klonu güçlendirip kalite artışını (+Δ) otomatik gösterir.",
+    "feat2_title": "Hazır Sesler & Hassas Duraklama",
+    "feat2_desc": "Hiç profil oluşturmadan Ahmet, Emel ve diğer varsayılan seslerle üret. Metin içi [bekle: 1.5s] etiketiyle tam saniyeli sessizlik ekle.",
+    "feat3_title": "Akıllı Donanım Algılama",
+    "feat3_desc": "Açılışta CUDA, MPS ve CPU otomatik algılanır. 6 GB ve altı VRAM'de otomatik float16 ve düşük VRAM koruması devreye girer.",
+    "feat4_title": "Teknik Skorlar & Disk Kontrolü",
+    "feat4_desc": "Her modelin başarı puanı, mimarisi, Eval Loss iyileşmesi ve SNR/RMS metrikleri görünür. outputs/ klasörünü canlı MB/GB sayacıyla tek tıkta temizle.",
+    "models_title": "Desteklenen Modeller ve Başarı Puanları",
+    "models_subtitle": "Donanımına uygun modeli seç; başarı puanı ve teknik detaylar otomatik gösterilir.",
+    "clone_title": "Taklitten Gerçek Ses Klonuna: Yolun % Kaçındasın?",
+    "clone_subtitle": "Eval Loss tek başına sihirli bir sınır değildir; gerçek klon seviyesini 3 ölçüt birlikte belirler: Loss düşüşü, temiz veri süresi ve kör A/B dinleme testi.",
+    "clone_s1_tag": "Taklit (Zero-Shot)",
+    "clone_s1_title": "Referans Taklit",
+    "clone_s1_desc": "Kısa referans sesle anında tını yakalar; tonlama ve telaffuz cümleye göre dalgalanabilir.",
+    "clone_s2_tag": "İlk LoRA",
+    "clone_s2_title": "Başlangıç Adaptasyonu",
+    "clone_s2_desc": "%5–10 loss düşüşü ile ses rengi oturmaya başlar; uzun metinlerde hâlâ baz modele kayma görülebilir.",
+    "clone_s3_tag": "Güçlü Klon",
+    "clone_s3_title": "Akıcı Benzerlik",
+    "clone_s3_desc": "%15–25 loss düşüşü, SNR ≥ 25 dB temiz kayıt ve konuşmacı benzerliği ≥ 0.80 ile tutarlı konuşma.",
+    "clone_s4_tag": "Gerçek Klon",
+    "clone_s4_title": "Ayırt Edilemez Seviye",
+    "clone_s4_desc": "Farklı duygu ve vurgularla 60+ dk temiz veri, benzerlik ≥ 0.88 ve kör A/B testinde gerçek sesten ayırt edilememe.",
+    "clone_rule": "Ölçüt notu: 8-codebook ses modellerinde Eval Loss hiçbir zaman 0'a inmez; aşırı düşük Train Loss + yükselen Eval Loss ezberleme (overfit) belirtisidir. Gerçek başarıyı % Loss düşüşü + konuşmacı benzerliği (Cosine) + kör A/B kulak testi birlikte kanıtlar.",
+    "steps_title": "3 Adımda Nasıl Çalışır?",
+    "step1_title": "Metnini Yaz.",
+    "step1_desc": "Metni yapıştır, .txt dosyası yükle veya [bekle: 1.5s] duraklamaları ekle.",
+    "step2_title": "Ses Seç veya Klonla.",
+    "step2_desc": "Ahmet, Emel gibi hazır sesleri ya da kendi klon/eğitilmiş modelini seç.",
+    "step3_title": "Dinle ve İndir.",
+    "step3_desc": "Dalga formunda anında dinle, WAV veya MP3 olarak tek tıkla indir."
+  },
+  "nav": {
+    "home": "Ana Sayfa",
+    "lab": "Ses Klonlama",
+    "studio": "Ses Üretimi",
+    "system": "Sistem",
+    "guide": "Kılavuz",
+    "specs": "Teknik & Modeller"
+  },
+  "status": {
+    "ready": "Hazır",
+    "loading": "Yükleniyor",
+    "idle": "Bekliyor",
+    "runtime_missing": "Ek paket gerekir",
+    "error": "Hata"
+  },
+  "quality": {
+    "good": "İyi",
+    "fair": "Orta",
+    "poor": "Yetersiz"
+  },
+  "models": {
+    "modal_title": "Model Seçimi",
+    "modal_subtitle": "Başlamak için bir model seçin. Otomatik indirme yapılmaz.",
+    "close": "Kapat",
+    "change": "Model Değiştir",
+    "active": "Aktif Model",
+    "path": "Model Yolu / Repo",
+    "none_selected": "Model seçilmedi",
+    "download_and_start": "İndir ve Başlat",
+    "use_selected": "Seç ve Başlat",
+    "use_now": "Kullan",
+    "selected_ok": "Model seçildi",
+    "detected_title": "Yerelde / Önbellekte Algılanan Modeller",
+    "detected_empty": "Yerelde veya önbellekte model bulunamadı",
+    "cache_total": "Toplam önbellek",
+    "source_local": "Yerel",
+    "source_cache": "HF Önbellek",
+    "import_title": "Yerel Model Klasörü Ekle",
+    "import_btn": "Ekle ve Profile Aktar",
+    "add_profile": "Profile Ekle",
+    "download_now": "İndir",
+    "use_asr": "ASR Olarak Kullan",
+    "active_asr": "Aktif ASR",
+    "asr_selected_ok": "ASR modeli güncellendi",
+    "open_folder": "Klasörü Aç",
+    "delete": "Sil",
+    "confirm_delete": "{name} ({size}) önbellekten silinsin mi?",
+    "deleted_ok": "Model silindi ({size} boşaltıldı)",
+    "downloaded_needs_pkg": "{name} indirildi ancak ek Python paketi kurulu değil",
+    "role_asr": "ASR (Otomatik Metin)",
+    "role_asr_fw": "ASR (faster-whisper)",
+    "partial_cache": "Eksik Önbellek",
+    "score": "Puan",
+    "score_breakdown": "Alt Puanlar",
+    "score_numbers": "Rakam Okuma (1-2-3)",
+    "score_pron": "Telaffuz",
+    "score_prosody": "Doğallık",
+    "score_legend": "Rakam Okuma: 1, 2, 3 gibi sayıların doğru dilde okunması · Telaffuz: kelime doğruluğu · Doğallık: tonlama ve akıcılık.",
+    "specs": "Teknik",
+    "params": "Parametre",
+    "rtf": "RTF",
+    "arch": "Mimari",
+    "tier_col": "Seviye",
+    "name_col": "Model",
+    "pkg_desc": "Bu model ek Python paketi gerektirir. Komutu kopyalayıp terminalde çalıştırın veya hazır kurulu OmniVoice'i seçin.",
+    "size": "Tahmini Boyut",
+    "vram_clone": "Klonlama VRAM",
+    "vram_gen": "Üretim VRAM",
+    "min_record": "Min. Kayıt Süresi",
+    "usage": "Önerilen Kullanım",
+    "low_vram_warn": "Düşük VRAM uyarısı",
+    "runtime_missing": "Ek paket gerekir",
+    "tiers": {
+      "weak": "Zayıf",
+      "mid1": "Orta 1",
+      "mid2": "Orta 2",
+      "advanced": "İleri"
+    },
+    "status": {
+      "not_downloaded": "İndirilmedi",
+      "downloading": "İndiriliyor",
+      "ready": "Hazır",
+      "cached": "Önbellekte"
+    },
+    "usage_lite": "Hızlı test ve düşük bellek",
+    "usage_mid1": "Günlük çok dilli üretim",
+    "usage_mid2": "Güçlü tonlama ve doğallık",
+    "usage_pro": "Yüksek VRAM stüdyo kalitesi"
+  },
+  "download": {
+    "progress": "İlerleme",
+    "files": "Dosya",
+    "size": "Aktarılan / Toplam",
+    "speed_eta": "Hız / ETA",
+    "cancel": "İptal",
+    "retry": "Yeniden Dene",
+    "completed": "Model hazır, stüdyoya geçiliyor",
+    "states": {
+      "idle": "Bekliyor",
+      "queued": "Sırada",
+      "downloading": "İndiriliyor",
+      "done": "Tamamlandı",
+      "cancelled": "İptal edildi",
+      "error": "Hata"
+    }
+  },
+  "warnings": {
+    "env_banner_title": "Sistem / İndirme Uyarıları",
+    "runtime_banner_title": "Model Çalıştırma Uyarısı",
+    "open_guide": "Nasıl Çözülür?",
+    "runtime_missing_detail": "{model} indirildi ancak çalıştırmak için ek Python paketi gerekir: {cmd} — Hemen üretmek için hazır kurulu OmniVoice modeline geçebilirsiniz.",
+    "windows_symlink": "Windows'ta symlink uyarısı kopyalama moduna düşüldüğünü gösterir (diskte fazladan yer tutar). Kapatmak için: Başlat → 'Ortam Değişkenleri' → Kullanıcı değişkenleri → Yeni → Adı: HF_HUB_DISABLE_SYMLINKS_WARNING, Değeri: 1 (sonra programı yeniden başlatın).",
+    "hf_token_missing": "İndirme koparsa veya rate limit yersen: huggingface.co/settings/tokens adresinden Read token al → Başlat → 'Ortam Değişkenleri' → Kullanıcı değişkenleri → Yeni → Adı: HF_TOKEN, Değeri: hf_... (sonra programı yeniden başlatın)."
+  },
+  "lab": {
+    "mode_new": "Yeni",
+    "mode_enhance": "Geliştir",
+    "mode_trained": "Yerel Model",
+    "model_path": "Model klasör yolu",
+    "model_path_placeholder": "C:\\...\\omerklon-v1.0.0",
+    "add_to_profile": "Profile Ekle",
+    "trained_badge": "Yerel Model",
+    "auto_split_hint": "{sec} sn parçalama (~{count} parça)",
+    "auto_split_done": "{count} parça ({sec} sn)",
+    "score": "Puan",
+    "quality_gain": "artış",
+    "run_benchmark": "Puanla",
+    "name": "Ad",
+    "name_placeholder": "Ses adı",
+    "name_model_placeholder": "omer",
+    "gender": "Cinsiyet",
+    "male": "Erkek",
+    "female": "Kadın",
+    "language": "Dil",
+    "base_protected": "Temel model salt okunur korunur; her profil izole klasörde saklanır.",
+    "profile": "Profil",
+    "audio": "Ses",
+    "upload": "Ses yükle",
+    "upload_hint": "WAV, MP3, M4A, WEBM",
+    "record": "Kayıt",
+    "stop": "Durdur",
+    "save": "Kaydet",
+    "update": "Güncelle",
+    "profiles": "Profiller",
+    "no_profiles": "Henüz profil yok",
+    "samples": "örnek",
+    "before": "Önce",
+    "after": "Sonra",
+    "listen": "Dinle",
+    "enhance": "Geliştir",
+    "delete": "Sil",
+    "remove": "Kaldır",
+    "saved": "Profil kaydedildi",
+    "updated": "Profil güncellendi",
+    "confirm_delete": "Silinsin mi?",
+    "sec": "sn"
+  },
+  "studio": {
+    "presets_title": "Hazır Sesler",
+    "presets_hint": "Varsayılan",
+    "group_presets": "Hazır Sesler (Varsayılan)",
+    "group_voices": "Profillerim",
+    "profile": "Profil",
+    "no_voice": "Önce profil ekle",
+    "language": "Dil",
+    "speed": "Hız",
+    "temperature": "Tonlama",
+    "text": "Metin",
+    "text_placeholder": "Metni yazın",
+    "pause": "Duraklama",
+    "add": "Ekle",
+    "generate": "Üret",
+    "output": "Çıktı",
+    "download": "İndir",
+    "play": "Oynat",
+    "records": "Kayıtlar",
+    "folder": "Klasör",
+    "copy": "Kopyala",
+    "copied": "Kopyalandı",
+    "open": "Aç",
+    "used_space": "Kullanılan alan",
+    "files": "dosya",
+    "delete": "Sil",
+    "delete_all": "Tümünü sil",
+    "empty": "Henüz ses yok",
+    "confirm_delete": "Silinsin mi?",
+    "confirm_delete_all": "Tüm sesler silinsin mi?",
+    "pause_tag": "bekle",
+    "chars": "karakter",
+    "duration": "Süre",
+    "sec": "sn",
+    "mp3_fallback": "ffmpeg yok; WAV kaydedildi"
+  },
+  "system": {
+    "hardware": "Donanım",
+    "settings": "Ayarlar",
+    "device": "Cihaz",
+    "vram_mode": "VRAM modu",
+    "auto": "Otomatik",
+    "normal": "Normal",
+    "low": "Düşük",
+    "output_format": "Çıktı formatı",
+    "save": "Kaydet",
+    "saved": "Kaydedildi",
+    "cache": "Önbellek",
+    "clear_cache": "Önbelleği temizle",
+    "cleared": "Temizlendi: {size}",
+    "gpu": "GPU",
+    "none": "Yok",
+    "vram": "VRAM",
+    "cpu": "CPU",
+    "cores": "Çekirdek",
+    "ram": "RAM",
+    "torch": "PyTorch",
+    "active_device": "Aktif cihaz",
+    "dtype": "Veri tipi",
+    "low_vram": "Düşük VRAM",
+    "on": "Açık",
+    "off": "Kapalı",
+    "temp_size": "Geçici dosyalar",
+    "voices_size": "Ses profilleri",
+    "outputs_size": "Üretilen sesler",
+    "hf_cache_path": "HF Önbellek yolu",
+    "hf_cache_size": "HF Önbellek boyutu",
+    "scores_title": "Model Teknik Karnesi (Otomatik)",
+    "hf_settings_title": "Hugging Face & Ortam Ayarları",
+    "hf_settings_desc": "settings.json içine kaydedilir ve sonraki açılışlarda otomatik hatırlanır.",
+    "hf_token_label": "Hugging Face Anahtarı (HF_TOKEN)",
+    "hf_token_placeholder": "hf_...",
+    "hf_token_saved": "Kayıtlı",
+    "hf_token_unset": "Tanımlı değil",
+    "hf_token_clear": "Anahtarı Sil",
+    "hf_cache_input_label": "Model Önbellek Klasörü (HF_HUB_CACHE)",
+    "hf_cache_placeholder": "D:\\hf_cache (boş = varsayılan)",
+    "symlink_warn_label": "Windows Symlink Uyarısını Gizle"
+  },
+  "guide": {
+    "subtitle": "Anahtar kurulumu, ek paketler, model matrisi ve adım adım sorun giderme.",
+    "search_placeholder": "Kılavuzda ara",
+    "no_results": "Eşleşen sonuç bulunamadı.",
+    "tabs": {
+      "keys": "Anahtar & Kurulum",
+      "matrix": "Model & Donanım",
+      "recording": "Kayıt & Klonlama",
+      "studio": "Üretim & Duraklama",
+      "troubleshooting": "Sorun Giderme"
+    },
+    "matrix": {
+      "title": "Model ve Donanım Matrisi",
+      "headers": [
+        "Seviye",
+        "Model",
+        "Disk",
+        "Klonlama VRAM",
+        "Üretim VRAM",
+        "Min / İdeal Kayıt",
+        "Hız (CPU / GPU)"
+      ],
+      "rows": [
+        ["Zayıf", "OpenVoice V2 Lite", "0.13 GB", "~1–2 GB", "~1–2 GB", "3 sn / 6–10 sn", "Orta / Çok hızlı"],
+        ["Orta 1", "XTTS-v2 Multilingual", "2.09 GB", "~2–4 GB", "~3–4 GB", "6 sn / 10–15 sn", "Yavaş / Hızlı"],
+        ["Orta 2", "OmniVoice", "3.27 GB", "~3–4 GB", "~3–5 GB", "3 sn / 6–12 sn", "Yavaş / Hızlı"],
+        ["İleri", "Chatterbox Studio", "13.87 GB", "~6–8 GB", "~8–12 GB", "6 sn / 10–20 sn", "Çok yavaş / Orta"]
+      ]
+    },
+    "sections": {
+      "keys": [
+        {
+          "title": "0. Gerekli Python Sürümü & Eğitim Süresi Uyarısı",
+          "items": [
+            "Önerilen sürüm: Python 3.11 (Python 3.10 ve 3.11 tam uyumludur).",
+            "Python 3.12+ sürümlerinde bazı TTS/ses kütüphaneleri (ör. XTTS-v2 / TTS) derleme hatası verebilir.",
+            "Sürümünü kontrol etmek için terminalde: python --version",
+            "Eğitim süresi uyarısı: Sıfırdan veya LoRA ile model eğitimi GPU gücüne ve örnek sayısına göre uzun sürebilir (4–6 GB GPU'da ~5–15 dk, daha büyük veri setlerinde veya CPU'da saatler). İşlem bitene kadar programı kapatmayın; hızlı sonuç için önce 'Ses Klonlama' (anında) özelliğini kullanabilirsiniz."
+          ]
+        },
+        {
+          "title": "1. Hugging Face Anahtarı (HF_TOKEN) Alma",
+          "items": [
+            "Tarayıcıda huggingface.co adresinden ücretsiz hesap oluştur ve giriş yap.",
+            "Sağ üst profil fotoğrafı → Settings → sol menüden Access Tokens (veya huggingface.co/settings/tokens) aç.",
+            "\"Create new token\" butonuna bas; tür olarak \"Read\" seç, isim ver (ör. ses-studyo) ve oluştur.",
+            "Oluşan hf_... ile başlayan anahtarı kopyala. Kimseyle paylaşma."
+          ]
+        },
+        {
+          "title": "2. Anahtarı Bilgisayara Ekleme (Windows / macOS / Linux)",
+          "items": [
+            "Windows (Kalıcı - Arayüz): Başlat aramaya \"Ortam Değişkenleri\" yaz → \"Ortam Değişkenleri...\" butonuna bas → Kullanıcı değişkenleri altında \"Yeni...\" → Adı: HF_TOKEN, Değeri: hf_... → Tamam.",
+            "Windows (Tek oturum - PowerShell): $env:HF_TOKEN=\"hf_ANAHTARINIZ\" komutunu çalıştır.",
+            "Windows (Tek oturum - CMD): set HF_TOKEN=hf_ANAHTARINIZ",
+            "macOS / Linux: export HF_TOKEN=\"hf_ANAHTARINIZ\" (kalıcı için ~/.bashrc veya ~/.zshrc sonuna ekle).",
+            "Windows symlink uyarısını kapatmak için aynı yere HF_HUB_DISABLE_SYMLINKS_WARNING değişkenini değeri 1 olarak ekle.",
+            "Değişiklikten sonra programın siyah penceresini kapatıp yeniden aç."
+          ]
+        },
+        {
+          "title": "3. Ek Paket Gerekir — Model Bazlı Kurulum",
+          "items": [
+            "OmniVoice (Orta 2): Varsayılan olarak KURULUDUR, ek paket istemez.",
+            "OpenVoice V2 Lite (Zayıf): pip install git+https://github.com/myshell-ai/OpenVoice.git  |  Kontrol: python -c \"import openvoice\"",
+            "XTTS-v2 Multilingual (Orta 1): pip install TTS  |  Kontrol: python -c \"import TTS\"  (Python 3.10–3.11 önerilir).",
+            "Chatterbox Studio (İleri): pip install chatterbox-tts  |  Kontrol: python -c \"import chatterbox\"  (≥ 8 GB VRAM önerilir).",
+            "Önemli: Kurulumu programın kullandığı Python ortamında yap (ör. venv-omni\\Scripts\\pip install ...). Kurulum bitince uygulamayı yeniden başlat."
+          ]
+        },
+        {
+          "title": "4. Opsiyonel Ortam Değişkenleri",
+          "items": [
+            "HF_HUB_CACHE: Modellerin indirileceği disk klasörü (C diski doluysa D:\\hf_cache gibi bir yol ver).",
+            "STUDIO_PORT: Sabit port numarası (boş bırakılırsa 7860–7899 arası otomatik bulunur).",
+            "STUDIO_MODEL: Açılışta yüklenecek özel yerel model klasörü veya Hugging Face repo ID.",
+            "STUDIO_DATA_DIR: Profillerin, çıktıların ve ayarların saklanacağı özel klasör."
+          ]
+        }
+      ],
+      "recording": [
+        {
+          "title": "Kayıt Süresi ve Ortam",
+          "items": [
+            "Minimum süre: 3–6 sn (seçilen modele göre değişir).",
+            "İdeal süre: 6–15 sn arası temiz konuşma.",
+            "Sessiz, yankısız oda seçin; klima ve fan kapatın.",
+            "Mikrofona 15–20 cm mesafeden, hafif açılı konuşun.",
+            "Tek konuşmacı olsun; müzik veya arka plan sesi eklemeyin."
+          ]
+        },
+        {
+          "title": "Temizlik ve Klon Geliştirme",
+          "items": [
+            "Uzun nefes ve baş/son sessizlikleri uygulama otomatik kırpar.",
+            "Gürültü azaltma düşük SNR kayıtlarda otomatik uygulanır.",
+            "Kalite rozeti Orta veya Yetersiz ise daha temiz kayıt ekleyin.",
+            "Eski klonu güçlendirmek için Ses Klonlama → Geliştir modunu kullanın.",
+            "En iyi örnekler otomatik sıralanır ve 15 sn referans oluşturulur."
+          ]
+        }
+      ],
+      "studio": [
+        {
+          "title": "Duraklama ve Tonlama",
+          "items": [
+            "Metin içinde [bekle: 1.5s] yazarak gerçek sessizlik ekleyin.",
+            "Hızlı ekleme: Duraklama saniyesini seçip Ekle butonuna basın.",
+            "Desteklenen etiketler: bekle, pause, wait, warte, break (0–30 sn).",
+            "Hız (speed): 0.9–1.1 doğal konuşma verir.",
+            "Tonlama (temperature): 0.0 tutarlı, 0.3–0.6 daha ifadeli çıktı verir."
+          ]
+        },
+        {
+          "title": "Uzun Metin ve Disk Yönetimi",
+          "items": [
+            "Çok uzun metinleri paragraf veya cümle bazında bölerek üretin.",
+            "Üretilen sesler outputs/ klasörüne kaydedilir ve canlı MB/GB sayılır.",
+            "Eski sesleri tek tek veya Tümünü sil ile temizleyerek diski rahatlatın."
+          ]
+        }
+      ],
+      "troubleshooting": [
+        {
+          "title": "1. İndirme Dondu veya 429 Rate Limit",
+          "items": [
+            "Tarayıcıda huggingface.co/settings/tokens adresine git.",
+            "\"New token\" butonuna bas, tür olarak \"Read\" seç ve kopyala.",
+            "Windows aramaya \"Ortam Değişkenleri\" yazıp aç.",
+            "Yeni değişken ekle: Adı HF_TOKEN, Değeri kopyaladığın token.",
+            "Programın siyah penceresini kapatıp yeniden aç ve Yeniden Dene butonuna bas."
+          ]
+        },
+        {
+          "title": "2. Windows Symlink Uyarısı",
+          "items": [
+            "Bu bir arıza değildir; Windows kısayol yerine kopyalama yaptığı için disk biraz fazla dolar.",
+            "Uyarıyı gizlemek için Ortam Değişkenleri → Yeni: Adı HF_HUB_DISABLE_SYMLINKS_WARNING, Değeri 1.",
+            "Programı kapatıp yeniden aç."
+          ]
+        },
+        {
+          "title": "3. Ekran Kartı Belleği Doldu (OOM) / Çok Yavaş",
+          "items": [
+            "Sol menüden Sistem sayfasına gir.",
+            "VRAM modu → Düşük seç ve Kaydet butonuna bas.",
+            "Hâlâ yavaşsa veya hata veriyorsa Model Değiştir → OmniVoice ya da OpenVoice V2 Lite seç.",
+            "Arka planda açık oyun veya ağır program varsa kapat."
+          ]
+        },
+        {
+          "title": "4. Ses Robotik, Kesik veya Bozuk Çıkıyor",
+          "items": [
+            "Sessiz bir odada (fan, klima, TV kapalı) mikrofonu ağzından 15–20 cm uzakta tut.",
+            "Tek başına, doğal hızda 10–15 saniye konuşarak yeni kayıt al.",
+            "Sol menü → Ses Klonlama → Geliştir sekmesine git.",
+            "Profilini seç, yeni kaydı yükle ve Güncelle butonuna bas."
+          ]
+        },
+        {
+          "title": "5. MP3 Yerine WAV Kaydediliyor",
+          "items": [
+            "Windows aramaya \"cmd\" yazıp Komut İstemi'ni aç.",
+            "Şu komutu yapıştırıp Enter'a bas: winget install Gyan.FFmpeg",
+            "Kurulum bitince siyah pencereyi ve programı kapatıp yeniden aç."
+          ]
+        },
+        {
+          "title": "6. Bilgisayarın Diski Doldu",
+          "items": [
+            "Üretilen eski sesler için: Ses Üretimi → sağdaki Kayıtlar kutusu → Tümünü sil.",
+            "Büyük model dosyaları için: Ana Sayfa → kullanmadığın modelin yanındaki Klasörü Aç butonuna bas.",
+            "Açılan C:\\Users\\<Ad>\\.cache\\huggingface\\hub klasöründen istemediğin model klasörünü sil."
+          ]
+        },
+        {
+          "title": "7. \"Ek paket gerekir\" Uyarısı",
+          "items": [
+            "Bu uyarı, seçtiğin modelin ek Python kütüphanesi istediğini gösterir.",
+            "Hemen çalışmak için kurulum gerektirmeyen hazır OmniVoice modelini seç.",
+            "Diğer modeli kullanmak istiyorsan siyah pencereyi kapatıp terminalde o modelin pip install komutunu çalıştır."
+          ]
+        }
+      ]
+    }
+  },
+  "presets": {
+    "auto": "Varsayılan",
+    "styles": {
+      "auto": "Otomatik",
+      "ahmet": "Erkek · Orta ton",
+      "emel": "Kadın · Orta ton",
+      "kemal": "Erkek · Kalın ton",
+      "zeynep": "Kadın · Kalın ton",
+      "deniz": "Kadın · İnce ton",
+      "can": "Erkek · Genç ton",
+      "fisilti": "Kadın · Fısıltı",
+      "lite_neutral": "Doğal · Hızlı",
+      "lite_warm": "Samimi · Sıcak",
+      "lite_whisper": "Fısıltı · Yumuşak",
+      "xtts_claribel": "Kadın · Sıcak",
+      "xtts_damien": "Erkek · Kalın",
+      "xtts_ana": "Kadın · Parlak",
+      "xtts_craig": "Erkek · Orta ton",
+      "pro_narrator": "Erkek · Anlatıcı",
+      "pro_warm": "Kadın · Sıcak",
+      "pro_expressive": "İfadeli · Stüdyo"
+    }
+  },
+  "benchmark": {
+    "title": "Model Başarı Puanı",
+    "target": "Hedef",
+    "run": "Test Et (Puanla)",
+    "done": "Puanlama tamamlandı",
+    "type_model": "Model",
+    "type_voice": "Profil",
+    "expected": "Beklenen",
+    "heard": "Söylenen (ASR)",
+    "drift_detected": "Farklı dil algılandı",
+    "drift_short": "Dil sapması",
+    "probes": {
+      "numbers": "Sayılar (1 2 3)",
+      "pronunciation": "Telaffuz",
+      "punctuation": "Özel Harfler",
+      "pause": "Duraklama"
+    },
+    "penalties": {
+      "wrong_language_numbers": "Sayılar farklı dilde (-45)",
+      "wrong_language": "Farklı dil algılandı (-35)",
+      "pause_mismatch": "Duraklama sapması (-30)",
+      "audio_anomaly": "Ses bozuk / sessiz (-40)",
+      "audio_clipping": "Aşırı seviye / kırpılma (-15)"
+    }
+  },
+  "specs": {
+    "subtitle": "Profilleriniz en üstte; eğitim raporları, mimari parametreleri, hazır ses instruct dizeleri ve teknik ölçümler.",
+    "profiles_title": "Profillerim — Teknik Ölçüm ve Mimari",
+    "catalog_title": "Varsayılan Modeller — Teknik Parametreler",
+    "presets_title": "Hazır Sesler — Instruct Parametreleri",
+    "dev_title": "Geliştirici Teknik Dökümü (JSON)",
+    "copy_json": "JSON Kopyala",
+    "type_cloned": "Klon Profil",
+    "use_in_studio": "Stüdyoda Kullan",
+    "train_duration": "Eğitim Süresi",
+    "weights_size": "Ağırlık Boyutu",
+    "dtype": "Veri Tipi",
+    "sample_rate": "Örnekleme",
+    "samples": "Örnek",
+    "ref_duration": "Ref. Süre",
+    "version": "Sürüm",
+    "arch_title": "Model Mimarisi (config.json)",
+    "epoch_history": "Epoch Bazlı Loss Geçmişi",
+    "version_history": "Sürüm Kalite Geçmişi",
+    "frozen_pct": "%{pct} dondurulmuş",
+    "epoch_note": "Train Loss eğitim seti kaybını, Eval Loss doğrulama seti kaybını gösterir. Gap (Eval − Train) negatifse eval seti görece daha kolaydır veya dropout/regularization etkilidir.",
+    "ab_note": "Base ve Trained süre/RMS değerlerinin yakın olması ses şiddeti ve hızında kopma olmadığını gösterir; akustik benzerlik için kör (blind) A/B dinleme testi önerilir.",
+    "explainer_title": "Meraklısına: Teknik Veriler Ne Anlama Gelir?",
+    "explainer_subtitle": "Rozetler, 8 eğitim metriği, config.json mimarisi, Epoch Loss/Gap ve A/B test okuması.",
+    "explainer_toggle": "Aç / Gizle",
+    "hints": {
+      "params": "Temel modelin toplam ağırlık sayısı",
+      "lora": "Güncellenen adaptör oranı; geri kalanı dondurulmuş",
+      "eval_loss": "Doğrulama setindeki kayıp düşüşü",
+      "epoch_samples": "Örneklerin eğitimde kaç tam tur geçildiği",
+      "peak_vram": "Eğitimdeki en yüksek GPU bellek kullanımı",
+      "train_duration": "Toplam eğitim çalışma süresi",
+      "weights_size": "Diskteki model/çıktı boyutu",
+      "dtype": "Eğitim sayısal hassasiyeti (16-bit)",
+      "score": "Kurallı/heuristik kalite göstergesi",
+      "snr": "Sinyal / gürültü oranı (yüksek daha temiz)",
+      "rms": "Ortalama ses şiddeti (dBFS)",
+      "clip": "Aşırı seviye / kırpılma oranı",
+      "sample_rate": "Saniyedeki ses örneği sayısı",
+      "samples": "Profilde kullanılan ses örneği adedi",
+      "ref_duration": "Seçilen referans sesin toplam süresi",
+      "version": "Profil revizyon numarası",
+      "arch_backbone": "Ses token'larını causal LM mantığıyla üreten omurga",
+      "arch_layers": "Transformer katman sayısı",
+      "arch_hidden": "Katman genişliği (embedding / gizli vektör boyutu)",
+      "arch_heads": "Grouped-Query Attention (GQA) bellek/hız dengesi",
+      "arch_head_dim": "Kafa başına boyut ve MLP/FFN ara katman boyutu",
+      "arch_vocab": "Metin tokenizer sözlük büyüklüğü",
+      "arch_context": "Maksimum bağlam penceresi (token)",
+      "arch_codebooks": "Sesi temsil eden nicemleme katmanı sayısı ve sözlüğü",
+      "arch_weights": "İlk (kaba akustik) → son (ince detay) kayıp ağırlıkları",
+      "arch_transformers": "Kullanılan Hugging Face Transformers sürümü"
+    },
+    "explainer_sections": [
+      {
+        "title": "Üst Başlık ve Rozetler",
+        "items": [
+          { "term": "Model / Profil Adı", "desc": "Eğitilen veya klonlanan ses profilinin görünen adı (ör. omerklon-v1.0.0)." },
+          { "term": "Kısa Kimlik / Hash", "desc": "Çakışma önleme ve sürüm takibi için üretilen benzersiz profil kimliği (ör. omerklon-v1-0-0-c7f4)." },
+          { "term": "Yerel Model", "desc": "Ham base model yerine yerelden eklenen/özelleştirilen model klasörü olduğunu belirtir." },
+          { "term": "Puan (örn. 90/100)", "desc": "Arayüzün kurallı/heuristik kalite skoru (VRAM, kayıp düşüşü, tamamlanma gibi kriterlerden türetilir; kulak testinin yerine geçmez)." },
+          { "term": "+X% Loss", "desc": "Eval loss'un başlangıçtan en iyi epoch'a göre yüzde kaç düştüğünü (iyileştiğini) gösterir." },
+          { "term": "Stüdyoda Kullan / Geliştir", "desc": "Profili doğrudan üretim ekranına yükler veya ek kayıtla yeni sürüm başlatır." }
+        ]
+      },
+      {
+        "title": "Eğitim Kartları (8 Metrik)",
+        "items": [
+          { "term": "Parametre", "desc": "Temel modelin toplam ağırlık sayısı (ör. 617.6M)." },
+          { "term": "LoRA", "desc": "Yalnızca güncellenen adaptör oranı (ör. 5.05M = %0,82); modelin geri kalanı (%99,18) dondurulmuştur." },
+          { "term": "Eval Loss", "desc": "Doğrulama (eval) setindeki kayıp düşüşü (başlangıç → en iyi)." },
+          { "term": "Epoch / Örnek", "desc": "Toplam eğitim örneğinin kaç tam tur (epoch) gezildiği." },
+          { "term": "Peak VRAM", "desc": "Eğitim sırasında ölçülen en yüksek GPU bellek kullanımı." },
+          { "term": "Eğitim Süresi", "desc": "Eğitimin baştan sona toplam çalışma süresi." },
+          { "term": "Ağırlık Boyutu", "desc": "Diskteki eğitilmiş model / çıktı dosyalarının toplam boyutu." },
+          { "term": "Veri Tipi", "desc": "Kararlı 16-bit eğitim hassasiyeti (bfloat16 / float16)." }
+        ]
+      },
+      {
+        "title": "Model Mimarisi (config.json)",
+        "items": [
+          { "term": "Architecture", "desc": "Ses token'larını da nedensel dil modeli (causal LM) mantığıyla üreten omurga (ör. OmniVoice / Qwen3ForCausalLM)." },
+          { "term": "Hidden Layers", "desc": "Transformer katman sayısı (derinlik)." },
+          { "term": "Hidden Size", "desc": "Katman genişliği (embedding / gizli vektör boyutu)." },
+          { "term": "Attention / KV Heads", "desc": "Grouped-Query Attention (GQA) yapısı; bellek ve hız dengesi sağlar." },
+          { "term": "Head Dim / Intermediate", "desc": "Kafa başına boyut ve MLP/FFN ara katman boyutu." },
+          { "term": "Text Vocab", "desc": "Metin tokenizer sözlük büyüklüğü." },
+          { "term": "Max Context", "desc": "Modelin tek seferde görebildiği maksimum token bağlam penceresi." },
+          { "term": "Audio Codebooks", "desc": "Sesi temsil eden ayrı nicemleme katmanları ve her katmanın token sözlüğü." },
+          { "term": "Codebook Weights", "desc": "İlk codebook'lara (kaba/temel akustik yapı) daha yüksek, sonrakilere (ince detay) daha düşük kayıp ağırlığı verilir." },
+          { "term": "Transformers", "desc": "Modeli çalıştıran/kaydeden Hugging Face Transformers sürümü." }
+        ]
+      },
+      {
+        "title": "Epoch Bazlı Loss Geçmişi",
+        "items": [
+          { "term": "Train Loss", "desc": "Eğitim setindeki kayıp. Son epoch'ta tekrar artması öğrenmenin doyduğunu veya aşırı uyum (overfitting) başladığını işaret edebilir." },
+          { "term": "Eval Loss", "desc": "Doğrulama setindeki kayıp. Ardışık epoch'larda neredeyse değişmiyorsa ek epoch fayda sağlamaz." },
+          { "term": "Gap (Eval − Train)", "desc": "Genelleme farkı. Negatif çıkması eval setinin görece daha kolay/düşük kayıplı olduğunu veya dropout/regularization etkisini gösterir." }
+        ]
+      },
+      {
+        "title": "Alt Satır: A/B Test",
+        "items": [
+          { "term": "Base süre · RMS", "desc": "Eğitimsiz temel modelin aynı metinde ürettiği sesin süresi ve ortalama ses seviyesi (RMS)." },
+          { "term": "Trained süre · RMS", "desc": "Eğitilmiş model çıktısının süresi ve RMS değeri." },
+          { "term": "Yakın değerlerin anlamı", "desc": "İki değerin birbirine çok yakın olması ses şiddeti/uzunluğunda kopma olmadığını gösterir; ancak akustik karakter değişimini tek başına kanıtlamaz." }
+        ]
+      },
+      {
+        "title": "Kritik Teknik Okuma İpuçları",
+        "items": [
+          { "term": "Doygunluk (Plateau) Tespiti", "desc": "Eval Loss son iki epoch arasında sabitlenip Train Loss artıyorsa ek epoch yerine veri temizliği/artırımı veya öğrenme hızı (lr) ayarı gerekir." },
+          { "term": "Kurallı Puan vs Kulak Testi", "desc": "Puan yüksek görünse bile loss hâlâ yüksekse yanıltıcı olabilir; karar vermeden önce kör (blind) A/B dinleme testi yapın." },
+          { "term": "İzole Sürümleme", "desc": "Her profil ayrı klasörde tutulur; temel model salt okunur kalır ve güvenle kıyaslama yapılabilir." }
+        ]
+      }
+    ]
+  },
+  "errors": {
+    "voice_not_found": "Profil bulunamadı",
+    "name_required": "Ad gerekli",
+    "no_audio": "Ses dosyası ekle",
+    "audio_unreadable": "Ses okunamadı",
+    "audio_too_short": "Ses çok kısa",
+    "text_required": "Metin gerekli",
+    "invalid_filename": "Geçersiz dosya adı",
+    "file_not_found": "Dosya bulunamadı",
+    "device_unavailable": "Seçilen cihaz yok",
+    "engine_error": "Motor hatası",
+    "invalid_setting": "Geçersiz ayar",
+    "mic_denied": "Mikrofon izni verilmedi",
+    "network": "Bağlantı hatası",
+    "model_not_found": "Model bulunamadı",
+    "model_not_downloaded": "Önce modeli indirin",
+    "download_in_progress": "Başka bir indirme sürüyor",
+    "download_error": "İndirme hatası",
+    "rate_limit": "Hugging Face rate limit (429). HF_TOKEN tanımlayın.",
+    "auth_error": "Erişim reddedildi (401/403). HF_TOKEN kontrol edin.",
+    "network_error": "Ağ bağlantısı koptu. Yeniden deneyin.",
+    "runtime_not_installed": "Bu modelin Python paketi kurulu değil",
+    "invalid_model_dir": "Geçerli model klasörü gerekli (config.json + ağırlık)",
+    "invalid_gender": "Geçersiz cinsiyet seçimi",
+    "base_model_readonly": "Temel model salt okunurdur ve değiştirilemez"
+  }
+}

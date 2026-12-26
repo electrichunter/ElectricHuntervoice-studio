@@ -1,0 +1,11 @@
+omnivoice
+huggingface_hub
+safetensors
+fastapi
+uvicorn
+python-multipart
+soundfile
+numpy
+scipy
+psutil
+imageio-ffmpeg
