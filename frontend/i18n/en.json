@@ -10,13 +10,13 @@
     "local_summary": "Local/cache: {count} models ({size})"
   },
   "home": {
-    "badge": "Open Source · 100% Local · MIT",
+    "badge": "Source-Available · 100% Local · Custom License",
     "hero_title": "Text to Speech with Natural AI Voices",
     "hero_lead": "Paste your text or upload a .txt file, pick a built-in voice or your own clone, and download as WAV or MP3.",
     "trust_1": "Natural AI Voices",
     "trust_2": "100% Local & Private",
     "trust_3": "Voice Cloning · WAV & MP3",
-    "meta_license": "MIT Open Source",
+    "meta_license": "Custom (See LICENSE)",
     "meta_models": "4 Models · 74–94 Score",
     "meta_presets": "8 Built-in Voices",
     "upload_label": "Upload file",

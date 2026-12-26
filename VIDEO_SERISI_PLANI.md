@@ -2,7 +2,7 @@
 
 > **Proje:** Voice Studio (Açık Kaynak, %100 Yerel Ses Klonlama & TTS Stüdyosu)  
 > **GitHub Linki:** `https://github.com/KULLANICI_ADIN/ElectricHuntervoice-studio` *(Repo'yu GitHub'a yükledikten sonra bu linki kendi repo adresinle değiştir.)*  
-> **Lisans:** MIT · **Geliştirici:** Ömer Faruk Uysal
+> **Lisans:** Özel Kaynak Görünür Lisans (LICENSE) · **Geliştirici:** Ömer Faruk Uysal
 
 ---
 
@@ -32,7 +32,7 @@
 - **Ne Göster:** Ekranda Voice Studio'nun **Ana Sayfa** arayüzü + kısa bir canlı ses üretimi demosu (örneğin kendi klon sesinle 1 cümle okut).
 - **Ne Anlat:**
   - "İnternetteki ücretli, aylık abonelik isteyen ve ses verilerinizi buluta yükleyen ses klonlama araçlarına tamamen yerel, ücretsiz ve açık kaynak bir alternatif geliştirdim."
-  - Proje adı: **Voice Studio** (MIT lisanslı, %100 kendi bilgisayarında çalışır, internete ses göndermez).
+  - Proje adı: **Voice Studio** (Özel Kaynak Görünür Lisans — ücretsiz ve sınırsız kullanım serbest, %100 kendi bilgisayarında çalışır, internete ses göndermez).
 
 ### 2. Ne İşe Yarar? (00:45 – 02:30)
 - **Ne Göster:** Sol menüdeki sekmeleri sırayla hızlıca gez (**Ana Sayfa → Ses Klonlama → Ses Üretimi → Sistem → Kılavuz → Teknik & Modeller**).
@@ -205,5 +205,5 @@
 
 ### 6. Seri Kapanışı (09:30 – 10:00)
 - **Ne Anlat:**
-  - Projenin açık kaynak (MIT) olduğunu, GitHub'dan yıldız (Star) vererek ve Issue/PR açarak destek olabileceklerini hatırlat.
+  - Projenin kaynak görünür ve ücretsiz kullanıma açık olduğunu (değiştirme/fork için yazılı izin gerektiğini), GitHub'dan yıldız (Star) vererek destek olabileceklerini hatırlat.
   - Açıklamadaki linkleri (GitHub reposu + serinin diğer 3 videosu) işaret ederek veda et.

@@ -1,6 +1,6 @@
 # Voice Studio
 
-Açık kaynak, %100 yerel çalışan ses klonlama ve metin okuma (TTS) stüdyosu.  
+Kaynak görünür (Source-Available), %100 yerel çalışan ses klonlama ve metin okuma (TTS) stüdyosu.  
 Geliştirici: **Ömer Faruk Uysal** · [ouysal155@gmail.com](mailto:ouysal155@gmail.com)
 
 ## Özellikler
@@ -31,7 +31,7 @@ voice-studio/
 ├── baslat.sh             # Linux / macOS başlatıcı
 ├── run.py                # Otomatik port ve tarayıcı açıcı
 ├── requirements.txt      # Python bağımlılıkları
-├── LICENSE               # MIT
+├── LICENSE               # Özel Kaynak Görünür Lisans (Custom Source-Available)
 └── README.md
 ```
 
@@ -67,4 +67,4 @@ python tests/test_api.py
 
 ## Lisans
 
-[MIT](LICENSE)
+**Özel Kaynak Görünür Lisans (Custom Source-Available)** — Kullanım serbest, değiştirme / fork / yeniden dağıtım telif sahibinin yazılı iznine veya e-posta onayına tabidir. Detaylar için bkz. [LICENSE](LICENSE).

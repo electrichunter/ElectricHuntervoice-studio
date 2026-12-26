@@ -10,13 +10,13 @@
     "local_summary": "Yerel/önbellek: {count} model ({size})"
   },
   "home": {
-    "badge": "Açık Kaynak · %100 Yerel · MIT",
+    "badge": "Kaynak Görünür · %100 Yerel · Özel Lisans",
     "hero_title": "Doğal Yapay Zeka Sesleriyle Metni Konuşmaya Çevir",
     "hero_lead": "Metnini yaz veya .txt dosyası yükle, hazır seslerden ya da kendi ses klonundan seç, WAV veya MP3 olarak indir.",
     "trust_1": "Doğal Yapay Zeka Sesleri",
     "trust_2": "%100 Yerel ve Gizli",
     "trust_3": "Klonlama · WAV & MP3",
-    "meta_license": "MIT Açık Kaynak",
+    "meta_license": "Özel Lisans (LICENSE)",
     "meta_models": "4 Model · 74–94 Puan",
     "meta_presets": "8 Hazır Ses",
     "upload_label": "Dosya yükle",

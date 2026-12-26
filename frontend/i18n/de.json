@@ -10,13 +10,13 @@
     "local_summary": "Lokal/Cache: {count} Modelle ({size})"
   },
   "home": {
-    "badge": "Open Source · 100% Lokal · MIT",
+    "badge": "Source-Available · 100% Lokal · Eigene Lizenz",
     "hero_title": "Text in natürliche KI-Sprache umwandeln",
     "hero_lead": "Text eingeben oder .txt-Datei laden, Standardstimme oder eigenen Klon wählen und als WAV oder MP3 herunterladen.",
     "trust_1": "Natürliche KI-Stimmen",
     "trust_2": "100% Lokal & Privat",
     "trust_3": "Stimmklonen · WAV & MP3",
-    "meta_license": "MIT Open Source",
+    "meta_license": "Custom (See LICENSE)",
     "meta_models": "4 Modelle · 74–94 Punkte",
     "meta_presets": "8 Standardstimmen",
     "upload_label": "Datei laden",

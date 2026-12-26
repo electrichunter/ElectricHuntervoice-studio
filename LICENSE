@@ -1,21 +1,61 @@
-MIT License
+CUSTOM SOURCE-AVAILABLE LICENSE
+(ÖZEL KAYNAK GÖRÜNÜR LİSANS)
 
-Copyright (c) 2026 Ses Stüdyosu contributors
+Copyright (c) 2026 Ömer Faruk Uysal (Ses Stüdyosu). Tüm hakları saklıdır.
+Copyright (c) 2026 Ömer Faruk Uysal (Ses Stüdyosu / Voice Studio). All rights reserved.
+Contact / İletişim: ouysal155@gmail.com
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+================================================================================
+TÜRKÇE
+================================================================================
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. İZİN VERİLEN KULLANIM
+Herkes bu yazılımı indirebilir, kaynak kodunu inceleyebilir ve kişisel veya
+ticari amaçlarla sınırsız ve ücretsiz olarak çalıştırabilir / kullanabilir.
 
+2. İZNE TABİ İŞLEMLER
+Bu yazılımın kaynak kodunu değiştirmek, türev çalışma oluşturmak, herkese açık
+veya özel fork/kopya yayınlamak, yeniden paketlemek veya herhangi bir biçimde
+yeniden dağıtmak telif hakkı sahibinin önceden alınmış YAZILI İZNİNE ya da
+e-posta (ouysal155@gmail.com) gönderilerek alınacak açık onayına tabidir.
+
+3. ÜÇÜNCÜ TARAF BİLEŞENLER
+Bu projede kullanılan harici kütüphaneler, çalışma zamanları ve yapay zekâ
+modelleri (OmniVoice, OpenVoiceV2, XTTS-v2, Chatterbox, Python paketleri vb.)
+kendi orijinal lisanslarına tabidir. Bu lisans yalnızca bu deponun özgün
+kaynak kodunu ve belgelerini kapsar.
+
+4. SORUMLULUK REDDİ
+YAZILIM "OLDUĞU GİBİ" (AS IS) SUNULMAKTADIR. TİCARİ ELVERİŞLİLİK, BELİRLİ BİR
+AMACA UYGUNLUK VEYA İHLAL ETMEME DAHİL ANCAK BUNLARLA SINIRLI OLMAMAK ÜZERE
+AÇIK YA DA ZIMNİ HİÇBİR GARANTİ VERİLMEZ. YAZILIMIN KULLANIMINDAN DOĞABİLECEK
+HİÇBİR DOĞRUDAN VEYA DOLAYLI ZARARDAN TELİF HAKKI SAHİBİ SORUMLU TUTULAMAZ.
+
+================================================================================
+ENGLISH
+================================================================================
+
+1. PERMITTED USE
+Anyone may download this software, inspect its source code, and run or use it
+free of charge and without limitation for personal or commercial purposes.
+
+2. RESTRICTED ACTIONS (PERMISSION REQUIRED)
+Modifying the source code, creating derivative works, publishing public or
+private forks/copies, repackaging, or redistributing this software in any form
+requires prior WRITTEN PERMISSION or explicit email approval
+(ouysal155@gmail.com) from the copyright holder.
+
+3. THIRD-PARTY COMPONENTS
+External libraries, runtimes, and AI models used in or downloaded by this
+project (such as OmniVoice, OpenVoiceV2, XTTS-v2, Chatterbox, and Python
+packages) remain subject to their respective original licenses. This license
+applies solely to the original source code and documentation of this
+repository.
+
+4. DISCLAIMER OF WARRANTY
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
