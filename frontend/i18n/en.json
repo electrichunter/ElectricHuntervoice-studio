@@ -764,7 +764,7 @@
   },
   "workflow": {
     "step1": "1. Add Audio",
-    "step2": "2. Transcribe & Confirm",
+    "step2": "2. Auto Clone",
     "step3": "3. Generate / Download",
     "transcribe_btn": "Transcribe",
     "transcribing": "Transcribing...",

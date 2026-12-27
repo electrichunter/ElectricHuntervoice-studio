@@ -764,7 +764,7 @@
   },
   "workflow": {
     "step1": "1. Sesini Ekle",
-    "step2": "2. Deşifre Et & Onayla",
+    "step2": "2. Otomatik Klonla",
     "step3": "3. Üret / İndir",
     "transcribe_btn": "Deşifre Et",
     "transcribing": "Deşifre ediliyor...",

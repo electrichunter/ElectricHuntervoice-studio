@@ -44,14 +44,6 @@ export function initLab({ onToast, onVoicesChanged, onGoStudio }) {
   const recordBtn = document.getElementById("lab-record-btn");
   const recordTimer = document.getElementById("lab-record-timer");
   const pendingEl = document.getElementById("lab-pending");
-  const asrPanel = document.getElementById("lab-asr-panel");
-  const asrModelBadge = document.getElementById("lab-asr-model-badge");
-  const asrStatusBadge = document.getElementById("lab-asr-status-badge");
-  const transcribeBtn = document.getElementById("lab-transcribe-btn");
-  const asrSegmentsEl = document.getElementById("lab-asr-segments");
-  const transcriptArea = document.getElementById("lab-transcript");
-  const confirmWrap = document.getElementById("lab-confirm-wrap");
-  const confirmCheckbox = document.getElementById("lab-transcript-confirm");
   const goStudioBtn = document.getElementById("lab-go-studio-btn");
   const stepperItems = document.querySelectorAll("#lab-stepper .stepper-item");
   const progressEl = document.getElementById("lab-progress");
@@ -66,9 +58,8 @@ export function initLab({ onToast, onVoicesChanged, onGoStudio }) {
     feature_asr_enabled: true,
     feature_asr_alignment: true,
   };
-  let activeAsrName = "-";
   let stepDone = { 1: false, 2: false, 3: false };
-  let lastDraftFromAsr = false;
+  let isSubmitting = false;
 
   function updateStepper(currentStep) {
     stepperItems.forEach((el) => {
@@ -78,66 +69,20 @@ export function initLab({ onToast, onVoicesChanged, onGoStudio }) {
     });
   }
 
-  function syncAsrPanel() {
-    if (!asrPanel) return;
+  function syncStepperState() {
     const validPending = pending.filter((x) => !x.error && !x.analyzing);
-    const asrOn = featureFlags.feature_asr_enabled !== false;
-    const alignOn = featureFlags.feature_asr_alignment !== false;
-    const show = mode !== "trained" && validPending.length > 0 && asrOn;
-    asrPanel.classList.toggle("hidden", !show);
-    if (asrModelBadge) asrModelBadge.textContent = activeAsrName || "-";
-    if (confirmWrap) confirmWrap.classList.toggle("hidden", !show || !alignOn);
-    stepDone[1] = validPending.length > 0;
-    if (show && !stepDone[2]) updateStepper(2);
+    stepDone[1] = validPending.length > 0 || stepDone[2];
+    if (isSubmitting) updateStepper(2);
     else if (stepDone[3]) updateStepper(3);
+    else if (validPending.length > 0) updateStepper(2);
     else updateStepper(1);
   }
 
-  function setFeatureFlags(flags, asrName) {
+  function setFeatureFlags(flags) {
     if (flags && typeof flags === "object") {
       featureFlags = { ...featureFlags, ...flags };
     }
-    if (asrName) activeAsrName = asrName;
-    syncAsrPanel();
-  }
-
-  function renderAsrSegments(segments, flaggedCount, vramReleased) {
-    if (!asrSegmentsEl) return;
-    asrSegmentsEl.innerHTML = "";
-    const list = segments || [];
-    if (asrStatusBadge) {
-      asrStatusBadge.classList.remove("hidden");
-      asrStatusBadge.className = flaggedCount > 0 ? "badge-warn" : "badge-ok";
-      const baseTxt = flaggedCount > 0
-        ? t("workflow.flagged_badge", { count: flaggedCount })
-        : t("workflow.all_clean_badge");
-      asrStatusBadge.textContent = vramReleased ? `${baseTxt} · ${t("workflow.vram_freed")}` : baseTxt;
-    }
-    if (!list.length) {
-      asrSegmentsEl.classList.add("hidden");
-      return;
-    }
-    for (const seg of list) {
-      const row = document.createElement("div");
-      row.className = `segment-item${seg.flagged ? " flagged" : ""}`;
-      const head = document.createElement("div");
-      head.className = "field-row";
-      const ts = document.createElement("span");
-      ts.className = "value-mono muted";
-      ts.textContent = `${Number(seg.start || 0).toFixed(1)}s – ${Number(seg.end || 0).toFixed(1)}s · SNR ${seg.snr_db ?? "-"} dB`;
-      head.appendChild(ts);
-      if (seg.flagged && Array.isArray(seg.flag_reasons) && seg.flag_reasons.length) {
-        const fb = document.createElement("span");
-        fb.className = "badge-warn";
-        fb.textContent = seg.flag_reasons.map((r) => t(`workflow.flag_${r}`)).join(", ");
-        head.appendChild(fb);
-      }
-      const txt = document.createElement("div");
-      txt.textContent = seg.text || "-";
-      row.append(head, txt);
-      asrSegmentsEl.appendChild(row);
-    }
-    asrSegmentsEl.classList.remove("hidden");
+    syncStepperState();
   }
 
   let mode = "new";
@@ -196,7 +141,7 @@ export function initLab({ onToast, onVoicesChanged, onGoStudio }) {
     } else {
       renderPending();
     }
-    syncAsrPanel();
+    syncStepperState();
     updateSubmitLabel();
     resultEl.classList.add("hidden");
     if (selectId && mode === "enhance") {
@@ -357,7 +302,7 @@ export function initLab({ onToast, onVoicesChanged, onGoStudio }) {
       row.append(meta, rm);
       pendingEl.appendChild(row);
     }
-    syncAsrPanel();
+    syncStepperState();
   }
 
   async function addFiles(fileList) {
@@ -602,7 +547,8 @@ export function initLab({ onToast, onVoicesChanged, onGoStudio }) {
     }
   });
 
-  submitBtn.addEventListener("click", async () => {
+  async function submitProfile() {
+    if (isSubmitting) return;
     if (mode === "trained") {
       const pathStr = (modelPathInput && modelPathInput.value.trim()) || "";
       const nameStr = (modelNameInput && modelNameInput.value.trim()) || "";
@@ -610,36 +556,40 @@ export function initLab({ onToast, onVoicesChanged, onGoStudio }) {
         onToast(t("errors.invalid_model_dir"), "error");
         return;
       }
+      isSubmitting = true;
       submitBtn.disabled = true;
-      await addTrainedModelToProfiles(pathStr, nameStr);
-      submitBtn.disabled = false;
+      try {
+        await addTrainedModelToProfiles(pathStr, nameStr);
+      } finally {
+        isSubmitting = false;
+        submitBtn.disabled = false;
+      }
       return;
     }
 
-    const valid = pending.filter((x) => !x.error);
+    const valid = pending.filter((x) => !x.error && !x.analyzing);
     if (!valid.length) {
       onToast(t("errors.no_audio"), "error");
       return;
     }
 
-    const alignRequired = featureFlags.feature_asr_enabled !== false
-      && featureFlags.feature_asr_alignment !== false
-      && lastDraftFromAsr;
-    if (alignRequired && confirmCheckbox && !confirmCheckbox.checked) {
-      onToast(t("errors.transcript_confirmation_required"), "error");
+    if (mode === "new" && !nameInput.value.trim()) {
+      onToast(t("errors.name_required"), "error");
+      return;
+    }
+    if (mode === "enhance" && !profileSelect.value) {
+      onToast(t("errors.voice_not_found"), "error");
       return;
     }
 
     const fd = new FormData();
     valid.forEach((item) => fd.append("files", item.file));
-    const draftTxt = (transcriptArea && transcriptArea.value.trim()) || "";
-    if (draftTxt) fd.append("ref_text", draftTxt);
-    if (confirmCheckbox && confirmCheckbox.checked) {
-      fd.append("transcript_confirmed", "true");
-    } else if (alignRequired) {
-      fd.append("transcript_confirmed", "false");
-    }
 
+    isSubmitting = true;
+    stepDone[1] = true;
+    stepDone[2] = false;
+    stepDone[3] = false;
+    updateStepper(2);
     progressEl.classList.remove("hidden");
     resultEl.classList.add("hidden");
     submitBtn.disabled = true;
@@ -647,20 +597,11 @@ export function initLab({ onToast, onVoicesChanged, onGoStudio }) {
     try {
       if (mode === "new") {
         const name = nameInput.value.trim();
-        if (!name) {
-          onToast(t("errors.name_required"), "error");
-          return;
-        }
         fd.append("name", name);
         fd.append("gender", selectedGender);
         fd.append("language", selectedLang);
         const created = await api("POST", "/api/voices", fd);
         pending = [];
-        lastDraftFromAsr = false;
-        if (transcriptArea) transcriptArea.value = "";
-        if (confirmCheckbox) confirmCheckbox.checked = false;
-        if (asrSegmentsEl) { asrSegmentsEl.innerHTML = ""; asrSegmentsEl.classList.add("hidden"); }
-        if (asrStatusBadge) asrStatusBadge.classList.add("hidden");
         stepDone[2] = true;
         stepDone[3] = true;
         if (goStudioBtn) goStudioBtn.classList.remove("hidden");
@@ -688,13 +629,13 @@ export function initLab({ onToast, onVoicesChanged, onGoStudio }) {
         await refresh();
       } else {
         const vid = profileSelect.value;
-        if (!vid) {
-          onToast(t("errors.voice_not_found"), "error");
-          return;
-        }
         const updated = await api("POST", `/api/voices/${encodeURIComponent(vid)}/enhance`, fd);
         pending = [];
+        stepDone[2] = true;
+        stepDone[3] = true;
+        if (goStudioBtn) goStudioBtn.classList.remove("hidden");
         renderPending();
+        updateStepper(3);
         resultEl.innerHTML = "";
         const row = document.createElement("div");
         row.className = "list-sub";
@@ -728,47 +669,14 @@ export function initLab({ onToast, onVoicesChanged, onGoStudio }) {
     } catch (err) {
       onToast(t(`errors.${err.code || "engine_error"}`), "error");
     } finally {
+      isSubmitting = false;
       progressEl.classList.add("hidden");
       submitBtn.disabled = false;
+      syncStepperState();
     }
-  });
-
-  if (transcribeBtn) {
-    transcribeBtn.addEventListener("click", async () => {
-      const valid = pending.filter((x) => !x.error && !x.analyzing);
-      if (!valid.length) {
-        onToast(t("errors.no_audio"), "error");
-        return;
-      }
-      transcribeBtn.disabled = true;
-      transcribeBtn.textContent = t("workflow.transcribing");
-      try {
-        const fd = new FormData();
-        fd.append("file", valid[0].file);
-        fd.append("language", selectedLang);
-        const res = await api("POST", "/api/asr/transcribe", fd);
-        if (transcriptArea) transcriptArea.value = res.text || "";
-        if (confirmCheckbox) confirmCheckbox.checked = false;
-        lastDraftFromAsr = true;
-        activeAsrName = res.model_name || activeAsrName;
-        if (asrModelBadge) asrModelBadge.textContent = activeAsrName;
-        renderAsrSegments(res.segments || [], res.flagged_count || 0, Boolean(res.vram_released));
-        updateStepper(2);
-      } catch (err) {
-        onToast(t(`errors.${err.code || "asr_error"}`), "error");
-      } finally {
-        transcribeBtn.disabled = false;
-        transcribeBtn.textContent = t("workflow.transcribe_btn");
-      }
-    });
   }
 
-  if (confirmCheckbox) {
-    confirmCheckbox.addEventListener("change", () => {
-      stepDone[2] = Boolean(confirmCheckbox.checked);
-      updateStepper(confirmCheckbox.checked ? 3 : 2);
-    });
-  }
+  submitBtn.addEventListener("click", () => submitProfile());
 
   if (goStudioBtn && onGoStudio) {
     goStudioBtn.addEventListener("click", () => onGoStudio());
@@ -778,14 +686,11 @@ export function initLab({ onToast, onVoicesChanged, onGoStudio }) {
     updateSubmitLabel();
     if (!langTouched) setProfileLang(getLang());
     recordBtn.textContent = recorder.isRecording() ? t("lab.stop") : t("lab.record");
-    if (transcribeBtn && !transcribeBtn.disabled) {
-      transcribeBtn.textContent = t("workflow.transcribe_btn");
-    }
     refPlayer.refreshLabels();
     renderPending();
     renderTrainedLocalList();
     renderProfiles();
-    syncAsrPanel();
+    syncStepperState();
   }
 
   function openEnhance(voiceId) {

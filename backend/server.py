@@ -206,13 +206,22 @@ def api_specs() -> dict[str, Any]:
         active = {"device": "cpu", "dtype": "float32", "low_vram": False, "auto": False}
 
     model_data = models.list_models(hw, settings)
+    active_model_path = config.get_model_path(settings)
+    base_arch = None
+    if active_model_path and Path(active_model_path).is_dir():
+        base_arch = models.read_model_architecture(Path(active_model_path))
+    else:
+        snap = models.resolve_cached_snapshot_path(active_model_path)
+        if snap:
+            base_arch = models.read_model_architecture(Path(snap))
+
     voice_list = voices.list_voices()
     for v in voice_list:
         mpath = v.get("model_path") or ""
         if mpath and Path(mpath).is_dir():
             v["architecture"] = models.read_model_architecture(Path(mpath))
         else:
-            v["architecture"] = None
+            v["architecture"] = base_arch
 
     local_trained = []
     for item in model_data.get("detected_local") or []:

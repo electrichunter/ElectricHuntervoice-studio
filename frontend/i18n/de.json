@@ -764,7 +764,7 @@
   },
   "workflow": {
     "step1": "1. Audio hinzufügen",
-    "step2": "2. Transkribieren & Bestätigen",
+    "step2": "2. Automatisch klonen",
     "step3": "3. Erzeugen / Laden",
     "transcribe_btn": "Transkribieren",
     "transcribing": "Transkribiere...",
