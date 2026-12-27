@@ -38,6 +38,17 @@ VALID_VRAM_MODES = ("auto", "normal", "low")
 VALID_FORMATS = ("wav", "mp3")
 VALID_LANGS = ("tr", "en", "de")
 
+FEATURE_FLAGS: tuple[str, ...] = (
+    "feature_asr_enabled",
+    "feature_pre_denoise",
+    "feature_pre_vad_chunk",
+    "feature_pre_loudness_norm",
+    "feature_asr_alignment",
+    "feature_text_norm",
+    "feature_post_dsp",
+    "feature_post_neural_enhance",
+)
+
 DEFAULT_SETTINGS: dict[str, Any] = {
     "device": "auto",
     "vram_mode": "auto",
@@ -46,12 +57,33 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "model": "k2-fsa/OmniVoice",
     "model_id": "",
     "asr_model": "openai/whisper-large-v3-turbo",
+    "asr_model_id": "crisper_whisper_2",
     "setup_complete": False,
     "custom_models": [],
     "hf_token": "",
+    "hf_tokens": [],
+    "active_hf_token_id": "",
     "hf_hub_cache": "",
     "disable_symlinks_warning": False,
+    "feature_asr_enabled": True,
+    "feature_pre_denoise": True,
+    "feature_pre_vad_chunk": True,
+    "feature_pre_loudness_norm": True,
+    "feature_asr_alignment": True,
+    "feature_text_norm": True,
+    "feature_post_dsp": True,
+    "feature_post_neural_enhance": False,
 }
+
+
+def _parse_bool(raw: Any, key: str) -> bool:
+    if isinstance(raw, bool):
+        return raw
+    if isinstance(raw, (int, float)):
+        return bool(raw)
+    if isinstance(raw, str):
+        return raw.strip().lower() in ("1", "true", "yes", "on")
+    raise ValueError(f"invalid_setting:{key}")
 
 
 def validate_settings(data: dict[str, Any]) -> dict[str, Any]:
@@ -87,16 +119,10 @@ def validate_settings(data: dict[str, Any]) -> dict[str, Any]:
         v = str(data["asr_model"] if data["asr_model"] is not None else "").strip()
         if v:
             out["asr_model"] = v
+    if "asr_model_id" in data:
+        out["asr_model_id"] = str(data["asr_model_id"] if data["asr_model_id"] is not None else "").strip()
     if "setup_complete" in data:
-        raw = data["setup_complete"]
-        if isinstance(raw, bool):
-            out["setup_complete"] = raw
-        elif isinstance(raw, (int, float)):
-            out["setup_complete"] = bool(raw)
-        elif isinstance(raw, str):
-            out["setup_complete"] = raw.strip().lower() in ("1", "true", "yes", "on")
-        else:
-            raise ValueError("invalid_setting:setup_complete")
+        out["setup_complete"] = _parse_bool(data["setup_complete"], "setup_complete")
     if "custom_models" in data:
         raw_list = data["custom_models"]
         if not isinstance(raw_list, list):
@@ -118,19 +144,39 @@ def validate_settings(data: dict[str, Any]) -> dict[str, Any]:
         out["custom_models"] = cleaned_list
     if "hf_token" in data:
         out["hf_token"] = str(data["hf_token"] if data["hf_token"] is not None else "").strip()
+    if "hf_tokens" in data:
+        raw_toks = data["hf_tokens"]
+        if not isinstance(raw_toks, list):
+            raise ValueError("invalid_setting:hf_tokens")
+        cleaned_toks: list[dict[str, str]] = []
+        seen_ids: set[str] = set()
+        for item in raw_toks:
+            if not isinstance(item, dict):
+                continue
+            tid = str(item.get("id") or "").strip()
+            tok_val = str(item.get("token") or "").strip()
+            if not tid or not tok_val or tid in seen_ids:
+                continue
+            seen_ids.add(tid)
+            lbl = str(item.get("label") or "Token").strip()[:60]
+            created = str(item.get("created") or "").strip()
+            cleaned_toks.append({"id": tid, "label": lbl, "token": tok_val, "created": created})
+        out["hf_tokens"] = cleaned_toks
+    if "active_hf_token_id" in data:
+        out["active_hf_token_id"] = str(data["active_hf_token_id"] if data["active_hf_token_id"] is not None else "").strip()
     if "hf_hub_cache" in data:
         out["hf_hub_cache"] = str(data["hf_hub_cache"] if data["hf_hub_cache"] is not None else "").strip().strip('"').strip("'")
     if "disable_symlinks_warning" in data:
-        raw = data["disable_symlinks_warning"]
-        if isinstance(raw, bool):
-            out["disable_symlinks_warning"] = raw
-        elif isinstance(raw, (int, float)):
-            out["disable_symlinks_warning"] = bool(raw)
-        elif isinstance(raw, str):
-            out["disable_symlinks_warning"] = raw.strip().lower() in ("1", "true", "yes", "on")
-        else:
-            raise ValueError("invalid_setting:disable_symlinks_warning")
+        out["disable_symlinks_warning"] = _parse_bool(data["disable_symlinks_warning"], "disable_symlinks_warning")
+    for fk in FEATURE_FLAGS:
+        if fk in data:
+            out[fk] = _parse_bool(data[fk], fk)
     return out
+
+
+def get_feature_flags(settings: dict[str, Any] | None = None) -> dict[str, bool]:
+    s = settings if settings is not None else load_settings()
+    return {fk: bool(s.get(fk, DEFAULT_SETTINGS[fk])) for fk in FEATURE_FLAGS}
 
 
 def mask_token(token: str) -> str:
@@ -142,11 +188,66 @@ def mask_token(token: str) -> str:
     return f"{t[:4]}••••{t[-4:]}"
 
 
+def get_effective_hf_token(settings: dict[str, Any] | None = None) -> str:
+    s = settings if settings is not None else load_settings()
+    tokens = s.get("hf_tokens") or []
+    active_id = str(s.get("active_hf_token_id") or "").strip()
+    if isinstance(tokens, list) and tokens:
+        if active_id:
+            for item in tokens:
+                if isinstance(item, dict) and str(item.get("id") or "") == active_id:
+                    tval = str(item.get("token") or "").strip()
+                    if tval:
+                        return tval
+        for item in tokens:
+            if isinstance(item, dict):
+                tval = str(item.get("token") or "").strip()
+                if tval:
+                    return tval
+    raw_tok = str(s.get("hf_token") or "").strip()
+    if raw_tok:
+        return raw_tok
+    return os.environ.get("HF_TOKEN", "").strip()
+
+
 def public_settings(settings: dict[str, Any]) -> dict[str, Any]:
     out = dict(settings)
     raw_tok = str(out.pop("hf_token", "") or "").strip()
-    env_tok = os.environ.get("HF_TOKEN", "").strip()
-    effective_tok = raw_tok or env_tok
+    raw_list = out.pop("hf_tokens", []) or []
+    active_id = str(out.get("active_hf_token_id") or "").strip()
+
+    pub_tokens: list[dict[str, Any]] = []
+    active_found = False
+    if isinstance(raw_list, list):
+        for item in raw_list:
+            if not isinstance(item, dict):
+                continue
+            tid = str(item.get("id") or "").strip()
+            tval = str(item.get("token") or "").strip()
+            if not tid or not tval:
+                continue
+            is_act = bool(active_id and tid == active_id)
+            if is_act:
+                active_found = True
+            pub_tokens.append(
+                {
+                    "id": tid,
+                    "label": str(item.get("label") or "Token"),
+                    "masked": mask_token(tval),
+                    "created": str(item.get("created") or ""),
+                    "active": is_act,
+                }
+            )
+    if pub_tokens and not active_found:
+        pub_tokens[0]["active"] = True
+        out["active_hf_token_id"] = pub_tokens[0]["id"]
+    elif not pub_tokens:
+        out["active_hf_token_id"] = ""
+
+    effective_tok = get_effective_hf_token(settings)
+    if not effective_tok and raw_tok:
+        effective_tok = raw_tok
+    out["hf_tokens"] = pub_tokens
     out["hf_token_set"] = bool(effective_tok)
     out["hf_token_masked"] = mask_token(effective_tok)
     return out
@@ -162,7 +263,10 @@ def configure_hub_kernels_env() -> None:
 def apply_env_settings(settings: dict[str, Any] | None = None) -> None:
     s = settings if settings is not None else load_settings()
     configure_hub_kernels_env()
-    tok = str(s.get("hf_token") or "").strip()
+    os.environ.setdefault("HF_HUB_DOWNLOAD_TIMEOUT", "60")
+    os.environ.setdefault("HF_HUB_ETAG_TIMEOUT", "30")
+    os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
+    tok = get_effective_hf_token(s)
     if tok:
         os.environ["HF_TOKEN"] = tok
     cache_dir = str(s.get("hf_hub_cache") or "").strip()

@@ -9,7 +9,7 @@ from typing import Any
 
 import numpy as np
 
-from backend import audio, config, hardware, pauses, textnorm
+from backend import audio, config, hardware, pauses, postprocess, textnorm
 from backend.config import get_model_path, load_settings
 
 ENGINE_LOCK = threading.Lock()
@@ -46,6 +46,10 @@ class BaseEngine:
     def unload(self) -> None:
         self.state = "idle"
         self.error = None
+
+    def release_gpu_for_asr(self) -> None:
+        """Free GPU VRAM before running an ASR model on <= 6 GB VRAM hardware."""
+        self.unload()
 
     def prompt_filename(self) -> str:
         raise NotImplementedError
@@ -233,6 +237,7 @@ class OmniVoiceEngine(BaseEngine):
         self._device: str = "cpu"
         self._dtype: str = "float32"
         self._loaded_target: str | None = None
+        self._adapter_cache: dict[tuple[str, float], Any] = {}
 
     def prompt_filename(self) -> str:
         return "prompt.pt"
@@ -339,6 +344,7 @@ class OmniVoiceEngine(BaseEngine):
     def unload(self) -> None:
         self._model = None
         self._loaded_target = None
+        self._adapter_cache.clear()
         gc.collect()
         try:
             import torch
@@ -349,6 +355,9 @@ class OmniVoiceEngine(BaseEngine):
             pass
         self.state = "idle"
         self.error = None
+
+    def release_gpu_for_asr(self) -> None:
+        self.unload()
 
     def _empty_cache_if_low_vram(self) -> None:
         if not self._low_vram:
@@ -375,6 +384,9 @@ class OmniVoiceEngine(BaseEngine):
             from safetensors.torch import save_file
 
             clean_ref = ref_text.strip() if ref_text and ref_text.strip() else None
+            flags = config.get_feature_flags()
+            if clean_ref is None and not flags.get("feature_asr_enabled", True):
+                clean_ref = ""
             prompt = self._model.create_voice_clone_prompt(
                 ref_audio=str(ref_wav_path),
                 ref_text=clean_ref,
@@ -413,6 +425,11 @@ class OmniVoiceEngine(BaseEngine):
         af = voice_dir / "adapter.safetensors"
         if af.is_file():
             try:
+                mtime = af.stat().st_mtime
+                cache_key = (str(af.resolve()), mtime)
+                cached_prompt = self._adapter_cache.get(cache_key)
+                if cached_prompt is not None:
+                    return cached_prompt
                 from safetensors import safe_open
                 from safetensors.torch import load_file
 
@@ -425,16 +442,33 @@ class OmniVoiceEngine(BaseEngine):
                         rms_arg: Any = float(ref_rms_val.item())
                     else:
                         rms_arg = ref_rms_val
-                    return VoiceClonePrompt(
+                    prompt_obj = VoiceClonePrompt(
                         ref_audio_tokens=tensors["ref_audio_tokens"],
                         ref_text=str(meta.get("ref_text") or ""),
                         ref_rms=rms_arg,
                     )
+                    # Keep cache bounded so only lightweight adapters stay warm in RAM
+                    if len(self._adapter_cache) > 16:
+                        self._adapter_cache.clear()
+                    self._adapter_cache[cache_key] = prompt_obj
+                    return prompt_obj
             except Exception:
                 pass
         pf = voice_dir / self.prompt_filename()
         if pf.is_file():
-            return VoiceClonePrompt.load(str(pf), map_location="cpu")
+            try:
+                mtime = pf.stat().st_mtime
+                cache_key = (str(pf.resolve()), mtime)
+                cached_prompt = self._adapter_cache.get(cache_key)
+                if cached_prompt is not None:
+                    return cached_prompt
+                prompt_obj = VoiceClonePrompt.load(str(pf), map_location="cpu")
+                if len(self._adapter_cache) > 16:
+                    self._adapter_cache.clear()
+                self._adapter_cache[cache_key] = prompt_obj
+                return prompt_obj
+            except Exception:
+                return VoiceClonePrompt.load(str(pf), map_location="cpu")
         return None
 
     def synthesize(
@@ -602,14 +636,33 @@ def render(
     model_override: str | None = None,
     instruct: str | None = None,
     preset: dict[str, Any] | None = None,
-) -> tuple[np.ndarray, int, list[dict[str, Any]]]:
+    return_report: bool = False,
+) -> Any:
     segments = pauses.parse(text)
     if not segments:
         raise EngineError("text_required", "Text is empty")
 
+    settings = load_settings()
+    flags = config.get_feature_flags(settings)
+    hw = hardware.detect()
+    try:
+        active_hw = hardware.resolve(settings, hw)
+    except ValueError:
+        active_hw = {"low_vram": True}
+    low_vram = bool(active_hw.get("low_vram", True))
+
     multi = len(segments) > 1
     chunks: list[np.ndarray] = []
     info: list[dict[str, Any]] = []
+    pipeline_report: dict[str, Any] = {
+        "text_norm": {
+            "status": "active" if flags.get("feature_text_norm", True) else "disabled",
+            "split_sentences": 0,
+        },
+        "post_dsp": {"status": "disabled"},
+        "post_neural_enhance": {"status": "disabled"},
+        "warm_base_kept": True,
+    }
 
     with ENGINE_LOCK:
         eng = get_engine()
@@ -633,23 +686,53 @@ def render(
                     chunks.append(np.zeros(n_zero, dtype=np.float32))
                 info.append({"type": "pause", "seconds": round(sec, 3)})
             else:
-                s_text = textnorm.normalize(seg["text"], language=language)
-                if not s_text:
+                if flags.get("feature_text_norm", True):
+                    s_text = textnorm.normalize(seg["text"], language=language)
+                    sub_texts = textnorm.split_sentences(s_text, max_chars=220) if s_text else []
+                else:
+                    raw = (seg["text"] or "").strip()
+                    s_text = raw
+                    sub_texts = [raw] if raw else []
+                if not sub_texts:
                     continue
-                wav = eng.synthesize(
-                    text=s_text,
-                    voice_dir=effective_voice_dir,
-                    language=language,
-                    speed=speed,
-                    temperature=temperature,
-                    model_override=model_override,
-                    instruct=effective_instruct,
-                    seed=effective_seed,
+
+                pipeline_report["text_norm"]["split_sentences"] += len(sub_texts)
+                sub_wavs: list[np.ndarray] = []
+                for sub_i, sub_txt in enumerate(sub_texts):
+                    sw = eng.synthesize(
+                        text=sub_txt,
+                        voice_dir=effective_voice_dir,
+                        language=language,
+                        speed=speed,
+                        temperature=temperature,
+                        model_override=model_override,
+                        instruct=effective_instruct,
+                        seed=effective_seed,
+                    )
+                    sr = int(eng.sampling_rate)
+                    sub_wavs.append(np.asarray(sw, dtype=np.float32).reshape(-1))
+                    if sub_i < len(sub_texts) - 1:
+                        sub_wavs.append(np.zeros(int(round(0.12 * sr)), dtype=np.float32))
+
+                wav = np.concatenate(sub_wavs) if len(sub_wavs) > 1 else sub_wavs[0]
+
+                # Layer 4 runs strictly per speech segment BEFORE concatenating exact pause zeros
+                wav, post_rep = postprocess.process_speech_chunk(
+                    wav, sr=sr, flags=flags, hw=hw, low_vram=low_vram
                 )
-                sr = int(eng.sampling_rate)
+                pipeline_report["post_dsp"] = post_rep["post_dsp"]
+                pipeline_report["post_neural_enhance"] = post_rep["post_neural_enhance"]
+
                 if multi:
                     trimmed = audio.trim_silence(wav, sr=sr, thresh_db=-45.0, keep_ms=20.0)
                     wav = trimmed if len(trimmed) > 0 else wav
+                    # Apply tiny 2 ms fade-in/out to prevent clicks at pause boundaries
+                    fade_n = min(int(round(0.002 * sr)), len(wav) // 4)
+                    if fade_n > 1:
+                        ramp = np.linspace(0.0, 1.0, fade_n, dtype=np.float32)
+                        wav = wav.copy()
+                        wav[:fade_n] *= ramp
+                        wav[-fade_n:] *= ramp[::-1]
                     # Strip leading/trailing samples that quantize to exact 0 in PCM_16
                     # so adjacent pause silence matches the requested sample count.
                     nz = np.where(np.abs(wav) >= (1.0 / 32768.0))[0]
@@ -672,4 +755,6 @@ def render(
     if peak > 0.99:
         out = out * (0.99 / peak)
 
+    if return_report:
+        return out.astype(np.float32), sr, info, pipeline_report
     return out.astype(np.float32), sr, info

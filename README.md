@@ -1,7 +1,7 @@
-# Voice Studio
+# EHvoice (BETA)
 
-Kaynak görünür (Source-Available), %100 yerel çalışan ses klonlama ve metin okuma (TTS) stüdyosu.  
-Geliştirici: **Ömer Faruk Uysal** · [ouysal155@gmail.com](mailto:ouysal155@gmail.com)
+Kaynak görünür (Source-Available), %100 yerel çalışan ses klonlama, metin okuma (TTS) ve ses deşifre (ASR) stüdyosu.  
+Geliştirici: **Ömer Faruk Uysal (ElectricHunter)** · [ouysal155@gmail.com](mailto:ouysal155@gmail.com)
 
 ## Özellikler
 
@@ -46,7 +46,32 @@ chmod +x baslat.sh
 ./baslat.sh
 ```
 
-> **Not:** İlk model indirmeden önce isterseniz **Sistem → Hugging Face & Ortam Ayarları** bölümünden `HF_TOKEN` ve özel önbellek klasörünüzü (`HF_HUB_CACHE`, ör. `D:\hf_cache`) kaydedebilirsiniz. Bu ayarlar `.gitignore` içindeki `settings.json` dosyasında tutulur.
+## Hugging Face Access Token (Read-Only) Kurulumu
+
+Model indirmeleri anonim olarak da yapılabilir; ancak Hugging Face kimlik doğrulamasız indirmelerde hız kısıtlaması (`429 Rate Limit`) veya zaman aşımı uygulayabilir. Ücretsiz bir **Read-Only Access Token** ekleyerek tüm TTS ve ASR modellerini kesintisiz ve daha hızlı indirebilirsiniz.
+
+### 1. Hugging Face'den Read-Only Token Alma
+1. [huggingface.co](https://huggingface.co) üzerinde ücretsiz hesap açıp giriş yapın.
+2. Sağ üst profil simgesi → **Settings** → sol menüden **Access Tokens** ([huggingface.co/settings/tokens](https://huggingface.co/settings/tokens)) sayfasını açın.
+3. **+ Create new token** butonuna tıklayın.
+4. **Token type** kısmında:
+   - Üstten doğrudan **`Read`** sekmesini seçin **veya**
+   - **`Fine-grained`** sekmesindeyseniz **Presets** altından **`Read-Only`** (*Download models and datasets*) seçeneğine tıklayın.
+   - *(Güvenlik için `Write` veya `Full Access` seçmeyin; model indirmek için yalnızca okuma yetkisi yeterlidir.)*
+5. **Token name** alanına hatırlatıcı bir isim yazın (ör. `ehvoice-read`) ve **Create token** butonuna basın.
+6. Ekranda yalnızca bir kez gösterilen **`hf_...`** ile başlayan anahtarı kopyalayın.
+
+### 2. EHvoice Ayarlarına Kaydetme (Ortam Değişkeni Gerekmez)
+1. EHvoice arayüzünde sol menüden **Sistem** sayfasına girin.
+2. **Hugging Face Access Token & Ortam Ayarları** kartındaki **Hugging Face Access Token (Read-Only · HF_TOKEN)** kutusuna `hf_...` anahtarınızı yapıştırın *(isterseniz yanındaki **Göster / Gizle** butonuyla kontrol edebilirsiniz)*.
+3. İsterseniz aynı karttan:
+   - **Model Önbellek Klasörü (`HF_HUB_CACHE`)** alanına `D:\hf_cache` gibi başka bir disk yolu verebilir,
+   - **Windows Symlink Uyarısını Gizle** seçeneğini **Açık** yapabilirsiniz.
+4. **Kaydet** butonuna basın.
+
+### Güvenlik ve Gizlilik
+- Anahtarınız yalnızca kendi bilgisayarınızdaki `settings.json` dosyasına kaydedilir (`.gitignore` içinde olduğu için Git'e kesinlikle gönderilmez).
+- Kaydettikten sonra arayüzde maskeli (`hf_a••••1234`) olarak gösterilir, yeniden başlatma gerekmeden anında tüm indirmelerde kullanılır ve **Anahtarı Sil** butonuyla tek tıkla kaldırılabilir.
 
 ## Modeller
 

@@ -1,5 +1,5 @@
 import { api } from "./api.js";
-import { t, tRaw } from "./i18n.js";
+import { formatDuration, t, tRaw } from "./i18n.js";
 
 function formatSecHuman(sec) {
   const num = Number(sec || 0);
@@ -263,7 +263,7 @@ export function initSpecs({ onToast, onUseInStudio, onEnhance }) {
         teleBox(t("specs.samples"), String(p.sample_count || 0), t("specs.hints.samples")),
         teleBox(
           t("specs.ref_duration"),
-          `${p.reference_duration || 0}s`,
+          formatDuration(p.reference_duration || 0),
           t("specs.hints.ref_duration"),
         ),
         teleBox(
@@ -366,7 +366,7 @@ export function initSpecs({ onToast, onUseInStudio, onEnhance }) {
         h.version_str ? `v${h.version_str}` : `v${h.version}`,
         `${h.score}/100`,
         `${h.snr_db} dB`,
-        `${h.duration}s`,
+        formatDuration(h.duration),
         String(h.samples),
       ]);
       wrap.appendChild(

@@ -23,6 +23,17 @@ export function tRaw(key) {
   return getByPath(dict, key);
 }
 
+export function formatDuration(seconds) {
+  const s = Number(seconds || 0);
+  if (!Number.isFinite(s) || s <= 0) return `0 ${t("lab.sec")}`;
+  const secStr = Number.isInteger(s) ? String(s) : s.toFixed(2).replace(/\.?0+$/, "");
+  if (s >= 60) {
+    const minStr = (s / 60).toFixed(2).replace(/\.?0+$/, "");
+    return `${secStr} ${t("lab.sec")} / ${minStr} ${t("lab.min")}`;
+  }
+  return `${secStr} ${t("lab.sec")}`;
+}
+
 export function applyI18n(root = document) {
   root.querySelectorAll("[data-i18n]").forEach((el) => {
     const key = el.getAttribute("data-i18n");
@@ -37,7 +48,7 @@ export function applyI18n(root = document) {
     if (key) el.setAttribute("title", t(key));
   });
   document.documentElement.lang = currentLang;
-  document.title = t("app.title");
+  document.title = `${t("app.title")} (${t("app.beta")})`;
 }
 
 export async function loadLang(lang, persist = false) {

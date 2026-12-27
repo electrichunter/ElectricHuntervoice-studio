@@ -60,7 +60,7 @@ def main() -> None:
 
     port = _find_free_port()
     url = f"http://127.0.0.1:{port}"
-    print(f"Ses Stüdyosu: {url}", flush=True)
+    print(f"EHvoice (Beta): {url}", flush=True)
 
     if os.environ.get("STUDIO_NO_BROWSER", "").strip() != "1":
         threading.Thread(target=_open_when_ready, args=(url,), daemon=True).start()

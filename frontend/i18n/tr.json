@@ -1,6 +1,7 @@
 {
   "app": {
-    "title": "Ses Stüdyosu"
+    "title": "EHvoice",
+    "beta": "BETA"
   },
   "welcome": {
     "title": "Ses Klonlama & TTS Stüdyosu",
@@ -74,6 +75,7 @@
     "home": "Ana Sayfa",
     "lab": "Ses Klonlama",
     "studio": "Ses Üretimi",
+    "transcribe": "Ses Deşifre",
     "system": "Sistem",
     "guide": "Kılavuz",
     "specs": "Teknik & Modeller"
@@ -146,7 +148,8 @@
       "weak": "Zayıf",
       "mid1": "Orta 1",
       "mid2": "Orta 2",
-      "advanced": "İleri"
+      "advanced": "İleri",
+      "asr": "ASR"
     },
     "status": {
       "not_downloaded": "İndirilmedi",
@@ -180,9 +183,10 @@
     "env_banner_title": "Sistem / İndirme Uyarıları",
     "runtime_banner_title": "Model Çalıştırma Uyarısı",
     "open_guide": "Nasıl Çözülür?",
+    "open_settings": "Ayarlara Git",
     "runtime_missing_detail": "{model} indirildi ancak çalıştırmak için ek Python paketi gerekir: {cmd} — Hemen üretmek için hazır kurulu OmniVoice modeline geçebilirsiniz.",
-    "windows_symlink": "Windows'ta symlink uyarısı kopyalama moduna düşüldüğünü gösterir (diskte fazladan yer tutar). Kapatmak için: Başlat → 'Ortam Değişkenleri' → Kullanıcı değişkenleri → Yeni → Adı: HF_HUB_DISABLE_SYMLINKS_WARNING, Değeri: 1 (sonra programı yeniden başlatın).",
-    "hf_token_missing": "İndirme koparsa veya rate limit yersen: huggingface.co/settings/tokens adresinden Read token al → Başlat → 'Ortam Değişkenleri' → Kullanıcı değişkenleri → Yeni → Adı: HF_TOKEN, Değeri: hf_... (sonra programı yeniden başlatın)."
+    "windows_symlink": "Windows symlink uyarısını kapatmak için: Sistem → Hugging Face & Ortam Ayarları → Windows Symlink Uyarısını Gizle seçeneğini Açık yapıp Kaydet'e basın (yeniden başlatma gerekmez).",
+    "hf_token_missing": "İndirme koparsa veya rate limit yersen: huggingface.co/settings/tokens adresinden Read token al → Sistem → Hugging Face & Ortam Ayarları bölümüne yapıştır → Kaydet (settings.json içinde saklanır, yeniden başlatma gerekmez)."
   },
   "lab": {
     "mode_new": "Yeni",
@@ -225,7 +229,8 @@
     "saved": "Profil kaydedildi",
     "updated": "Profil güncellendi",
     "confirm_delete": "Silinsin mi?",
-    "sec": "sn"
+    "sec": "sn",
+    "min": "dk"
   },
   "studio": {
     "presets_title": "Hazır Sesler",
@@ -295,10 +300,24 @@
     "hf_cache_path": "HF Önbellek yolu",
     "hf_cache_size": "HF Önbellek boyutu",
     "scores_title": "Model Teknik Karnesi (Otomatik)",
-    "hf_settings_title": "Hugging Face & Ortam Ayarları",
-    "hf_settings_desc": "settings.json içine kaydedilir ve sonraki açılışlarda otomatik hatırlanır.",
-    "hf_token_label": "Hugging Face Anahtarı (HF_TOKEN)",
-    "hf_token_placeholder": "hf_...",
+    "hf_settings_title": "Hugging Face Access Token & Ortam Ayarları",
+    "hf_settings_desc": "Hugging Face → Settings → Access Tokens (huggingface.co/settings/tokens) bölümünden 'Read' yetkili token oluşturup yapıştırın. settings.json içine kaydedilir ve yeniden başlatma gerekmeden anında kullanılır.",
+    "hf_token_label": "Hugging Face Access Token (Read-Only · HF_TOKEN)",
+    "hf_token_placeholder": "hf_... (Access Tokens'tan kopyalayın)",
+    "hf_token_name_label": "Token Adı (İsteğe bağlı)",
+    "hf_token_name_placeholder": "ör. Kişisel Read-Only",
+    "hf_token_add": "Token Ekle",
+    "hf_tokens_list_title": "Kayıtlı Tokenler",
+    "hf_tokens_empty": "Henüz kayıtlı token yok",
+    "hf_token_activate": "Aktif Yap",
+    "show": "Göster",
+    "hide": "Gizle",
+    "hf_help_title": "Access Token nasıl alınır? (Adım adım Read-Only rehberi)",
+    "hf_help_link": "Token Sayfasını Aç",
+    "hf_help_s1": "huggingface.co hesabınıza giriş yapın ve Settings → Access Tokens sayfasını açın.",
+    "hf_help_s2": "\"+ Create new token\" butonuna basın; üstten \"Read\" sekmesini veya Fine-grained altında Presets → \"Read-Only\" seçeneğini seçin (Write / Full Access gerekmez).",
+    "hf_help_s3": "Token'a bir ad verip (ör. ehvoice-read) oluşturun ve yalnızca bir kez gösterilen hf_... anahtarını kopyalayın.",
+    "hf_help_s4": "Yukarıdaki kutuya yapıştırın (Göster/Gizle ile kontrol edebilirsiniz) ve Kaydet'e basın. Yalnızca yerel settings.json içine kaydedilir, yeniden başlatma gerekmez.",
     "hf_token_saved": "Kayıtlı",
     "hf_token_unset": "Tanımlı değil",
     "hf_token_clear": "Anahtarı Sil",
@@ -347,23 +366,22 @@
           ]
         },
         {
-          "title": "1. Hugging Face Anahtarı (HF_TOKEN) Alma",
+          "title": "1. Hugging Face Access Token (Read-Only) Alma",
           "items": [
             "Tarayıcıda huggingface.co adresinden ücretsiz hesap oluştur ve giriş yap.",
-            "Sağ üst profil fotoğrafı → Settings → sol menüden Access Tokens (veya huggingface.co/settings/tokens) aç.",
-            "\"Create new token\" butonuna bas; tür olarak \"Read\" seç, isim ver (ör. ses-studyo) ve oluştur.",
-            "Oluşan hf_... ile başlayan anahtarı kopyala. Kimseyle paylaşma."
+            "Sağ üst profil fotoğrafı → Settings → sol menüden Access Tokens (huggingface.co/settings/tokens) sayfasını aç.",
+            "\"+ Create new token\" butonuna bas; üstten \"Read\" sekmesini seç veya \"Fine-grained\" sekmesinde Presets → \"Read-Only\" (Download models and datasets) seçeneğini işaretle.",
+            "Güvenlik için \"Write\" veya \"Full Access\" seçme; model indirmek için yalnızca okuma (Read-Only) yetkisi yeterlidir.",
+            "Token'a bir isim ver (ör. ehvoice-read), oluştur ve yalnızca bir kez gösterilen hf_... anahtarını kopyala. Kimseyle paylaşma."
           ]
         },
         {
-          "title": "2. Anahtarı Bilgisayara Ekleme (Windows / macOS / Linux)",
+          "title": "2. Access Token'ı EHvoice Ayarlarına Kaydetme (Önerilen)",
           "items": [
-            "Windows (Kalıcı - Arayüz): Başlat aramaya \"Ortam Değişkenleri\" yaz → \"Ortam Değişkenleri...\" butonuna bas → Kullanıcı değişkenleri altında \"Yeni...\" → Adı: HF_TOKEN, Değeri: hf_... → Tamam.",
-            "Windows (Tek oturum - PowerShell): $env:HF_TOKEN=\"hf_ANAHTARINIZ\" komutunu çalıştır.",
-            "Windows (Tek oturum - CMD): set HF_TOKEN=hf_ANAHTARINIZ",
-            "macOS / Linux: export HF_TOKEN=\"hf_ANAHTARINIZ\" (kalıcı için ~/.bashrc veya ~/.zshrc sonuna ekle).",
-            "Windows symlink uyarısını kapatmak için aynı yere HF_HUB_DISABLE_SYMLINKS_WARNING değişkenini değeri 1 olarak ekle.",
-            "Değişiklikten sonra programın siyah penceresini kapatıp yeniden aç."
+            "Sol menüden Sistem → Hugging Face Access Token & Ortam Ayarları bölümünü aç.",
+            "Kopyaladığın hf_... anahtarını \"Hugging Face Access Token (Read-Only · HF_TOKEN)\" kutusuna yapıştır (yanındaki Göster / Gizle butonuyla kontrol edebilirsin).",
+            "İstersen aynı karttan Model Önbellek Klasörünü (ör. D:\\hf_cache) ve Windows Symlink Uyarısını Gizle ayarını da belirle.",
+            "Kaydet butonuna bas. Anahtar yalnızca kendi bilgisayarındaki settings.json dosyasında tutulur (Git'e girmez), arayüzde maskeli görünür ve yeniden başlatma gerekmeden anında tüm indirmelerde kullanılır."
           ]
         },
         {
@@ -434,17 +452,16 @@
           "items": [
             "Tarayıcıda huggingface.co/settings/tokens adresine git.",
             "\"New token\" butonuna bas, tür olarak \"Read\" seç ve kopyala.",
-            "Windows aramaya \"Ortam Değişkenleri\" yazıp aç.",
-            "Yeni değişken ekle: Adı HF_TOKEN, Değeri kopyaladığın token.",
-            "Programın siyah penceresini kapatıp yeniden aç ve Yeniden Dene butonuna bas."
+            "Sol menüden Sistem → Hugging Face & Ortam Ayarları bölümünü aç.",
+            "Token'ı \"Hugging Face Anahtarı (HF_TOKEN)\" kutusuna yapıştırıp Kaydet butonuna bas.",
+            "Model Seçimi ekranına dönüp Yeniden Dene butonuna bas (yeniden başlatma gerekmez)."
           ]
         },
         {
           "title": "2. Windows Symlink Uyarısı",
           "items": [
             "Bu bir arıza değildir; Windows kısayol yerine kopyalama yaptığı için disk biraz fazla dolar.",
-            "Uyarıyı gizlemek için Ortam Değişkenleri → Yeni: Adı HF_HUB_DISABLE_SYMLINKS_WARNING, Değeri 1.",
-            "Programı kapatıp yeniden aç."
+            "Uyarıyı gizlemek için Sistem → Hugging Face & Ortam Ayarları → Windows Symlink Uyarısını Gizle seçeneğini Açık yapıp Kaydet'e bas."
           ]
         },
         {
@@ -677,12 +694,120 @@
     "model_not_downloaded": "Önce modeli indirin",
     "download_in_progress": "Başka bir indirme sürüyor",
     "download_error": "İndirme hatası",
-    "rate_limit": "Hugging Face rate limit (429). HF_TOKEN tanımlayın.",
-    "auth_error": "Erişim reddedildi (401/403). HF_TOKEN kontrol edin.",
+    "rate_limit": "Hugging Face rate limit (429). Sistem → Hugging Face & Ortam Ayarları bölümünden HF_TOKEN kaydedin.",
+    "auth_error": "Erişim reddedildi (401/403). Sistem → Hugging Face & Ortam Ayarları bölümündeki HF_TOKEN değerini kontrol edin.",
     "network_error": "Ağ bağlantısı koptu. Yeniden deneyin.",
     "runtime_not_installed": "Bu modelin Python paketi kurulu değil",
     "invalid_model_dir": "Geçerli model klasörü gerekli (config.json + ağırlık)",
     "invalid_gender": "Geçersiz cinsiyet seçimi",
-    "base_model_readonly": "Temel model salt okunurdur ve değiştirilemez"
+    "base_model_readonly": "Temel model salt okunurdur ve değiştirilemez",
+    "feature_disabled": "Bu özellik Ayarlar ekranında kapalı",
+    "transcript_confirmation_required": "Kaydetmeden önce deşifre metnini kontrol edip onaylayın",
+    "asr_error": "Deşifre (ASR) işlemi başarısız oldu"
+  },
+  "features": {
+    "title": "Kalite Boru Hattı & Özellik Anahtarları",
+    "subtitle": "Kapalı olan hiçbir katman çalışmaz ve bellek ayırmaz. Değişiklikler anında kaydedilir.",
+    "summary": "{active}/{total} aktif",
+    "on": "Aktif",
+    "off": "Pasif",
+    "labels": {
+      "feature_asr_enabled": "ASR Deşifre Modülü",
+      "feature_pre_denoise": "Ön Gürültü & Yankı Temizliği",
+      "feature_pre_vad_chunk": "Akıllı Sessizlik Kırpma & 3–10 sn Parçalama",
+      "feature_pre_loudness_norm": "Ses Seviyesi Eşitleme (-20 dB LUFS)",
+      "feature_asr_alignment": "Deşifre Hizalama & Manuel Onay Kapısı",
+      "feature_text_norm": "Akıllı Metin Normalizasyonu (Sayı, Para, Kısaltma)",
+      "feature_post_dsp": "Üretim Sonrası Stüdyo DSP (80 Hz HPF, EQ, Kompresör, De-esser)",
+      "feature_post_neural_enhance": "İsteğe Bağlı Nöral İyileştirici (VoiceFixer / AudioSR)"
+    },
+    "descs": {
+      "feature_asr_enabled": "Ses kayıtlarını yazıya döken 3 ASR modelini açıp kapatır.",
+      "feature_pre_denoise": "Eğitim/klonlama öncesi Demucs / DeepFilterNet (veya spektral yedek) ile temizler.",
+      "feature_pre_vad_chunk": "Silero VAD (veya enerji yedekli) ile sessizlikleri kırpıp 3–10 sn parçalara böler.",
+      "feature_pre_loudness_norm": "Mono 24 kHz sabitleme ve -20 dB LUFS dengeli ses yüksekliği sağlar.",
+      "feature_asr_alignment": "Uyumsuz/gürültülü parçaları işaretler; profil kaydından önce kullanıcı onayı ister.",
+      "feature_text_norm": "1500 TL, 2026, vb. gibi ifadeleri okunuşuna çevirir ve uzun cümleleri nefes yerlerinden böler.",
+      "feature_post_dsp": "Her konuşma parçasını temizler; [bekle: Xs] duraklama sessizliklerini bozmaz.",
+      "feature_post_neural_enhance": "Düşük VRAM koruması için varsayılan kapalıdır; yetersiz VRAM'de CPU'ya düşer veya atlar."
+    }
+  },
+  "asr": {
+    "section_title": "Deşifre (ASR) Modelleri",
+    "section_subtitle": "≤ 6 GB VRAM'de ASR ve TTS aynı anda GPU'da tutulmaz. Çıktı otomatik kaydedilmez, önce onayınıza sunulur.",
+    "disabled_notice": "ASR modülü Ayarlar'dan kapalı. Kullanmak için Sistem → Kalite Boru Hattı bölümünden açın.",
+    "speed": "Hız",
+    "accuracy": "Doğruluk",
+    "memory": "Bellek İhtiyacı",
+    "usage": "Önerilen Kullanım",
+    "languages": "Diller",
+    "fallback_ready": "Yedek motor hazır",
+    "low_mem_fast": "Düşük Bellek / Hızlı",
+    "low_latency": "Düşük Gecikme / Hızlı",
+    "tiers": {
+      "fast": "Hızlı",
+      "very_fast": "Çok Hızlı",
+      "ultra_fast": "Ultra Hızlı",
+      "high": "Yüksek",
+      "very_high": "Çok Yüksek"
+    },
+    "status_disabled": "Kapalı",
+    "asr_usage_crisper": "Varsayılan hassas deşifre (duraksama ve konuşma hataları dahil, <4 GB VRAM)",
+    "asr_usage_small": "Kararlı hibrit CPU/GPU seçeneği (Düşük Bellek / Hızlı)",
+    "asr_usage_parakeet": "Noktalama, büyük harf ve zaman damgalı hızlı deşifre (TR dahil 25 dil)"
+  },
+  "devices": {
+    "auto": "Otomatik (Önerilen)",
+    "cuda": "NVIDIA GPU Hızlandırma",
+    "mps": "Apple Metal (Yalnızca macOS)",
+    "cpu": "İşlemci (CPU)"
+  },
+  "workflow": {
+    "step1": "1. Sesini Ekle",
+    "step2": "2. Deşifre Et & Onayla",
+    "step3": "3. Üret / İndir",
+    "transcribe_btn": "Deşifre Et",
+    "transcribing": "Deşifre ediliyor...",
+    "draft_label": "Deşifre Metni (Ön-doldurma — düzenleyebilirsiniz)",
+    "draft_placeholder": "Deşifre sonucu burada görünür. Kaydetmeden önce kontrol edip düzenleyebilirsiniz.",
+    "confirm_label": "Deşifre metnini kontrol ettim ve profile kaydedilmesini onaylıyorum",
+    "flagged_badge": "{count} parça kontrol edilmeli",
+    "all_clean_badge": "Tüm parçalar temiz",
+    "go_studio_btn": "3. Adım: Stüdyoda Üret",
+    "vram_freed": "Bellek korundu",
+    "not_saved_note": "Otomatik kayıt kapalı — yalnızca onayladığınızda profile aktarılır.",
+    "flag_empty_text": "Boş metin",
+    "flag_low_confidence": "Düşük güven",
+    "flag_low_snr": "Yüksek gürültü",
+    "flag_pace_mismatch": "Konuşma hızı sapması",
+    "pipe_text_norm": "Metin Norm.",
+    "pipe_post_dsp": "Stüdyo DSP",
+    "pipe_neural": "Nöral Yüks."
+  },
+  "transcribe": {
+    "title": "Ses Deşifre",
+    "subtitle": "ASR modelleri TTS'den bağımsız çalışır: .wav, .mp3 veya mikrofon kaydını yazılı metne çevirin ve isterseniz ses profiliyle eşleştirin ya da yeni profil olarak kaydedin.",
+    "input_title": "Ses Kaynağı (.wav, .mp3, Mikrofon)",
+    "upload_label": "Ses dosyası yükle",
+    "upload_hint": "WAV, MP3, M4A, OGG, FLAC, WEBM",
+    "clear_file": "Temizle",
+    "model_label": "ASR Modeli",
+    "manage_models": "Yönet",
+    "output_title": "Yazılı Metin Çıktısı",
+    "output_placeholder": "Ses dosyasını yükleyip Deşifre Et butonuna basın. Metin burada düzenlenebilir olarak görünür.",
+    "download_txt": ".txt İndir",
+    "download_srt": ".srt İndir",
+    "send_studio": "Ses Üretimine Gönder",
+    "segments_title": "Zaman Damgalı Parçalar",
+    "profile_title": "Ses Profili (Varsa Eşleşme / Kaydet)",
+    "matched_hint": "Bu ses mevcut profilinizle eşleşti. İsterseniz doğrudan stüdyoda kullanabilir veya bu kayıtla profili güçlendirebilirsiniz.",
+    "match_similarity": "%{pct} benzerlik",
+    "use_for_enhance": "Bu Profili Geliştir",
+    "mode_new_profile": "Yeni Profil",
+    "mode_existing_profile": "Mevcut Profile Ekle",
+    "save_profile_btn": "Profili Kaydet",
+    "words": "kelime",
+    "done": "Deşifre tamamlandı",
+    "cached_ready_opt": "Whisper Large v3 Turbo (Hazır · Önbellekte)"
   }
 }

@@ -1,5 +1,5 @@
 import { api } from "./api.js";
-import { getLang, t } from "./i18n.js";
+import { formatDuration, getLang, t } from "./i18n.js";
 import { createPlayer } from "./waveform.js";
 
 function formatShortDate(iso) {
@@ -44,9 +44,38 @@ export function initStudio({ onToast }) {
   const storageCountEl = document.getElementById("storage-count");
   const storageClearBtn = document.getElementById("storage-clear-btn");
   const storageListEl = document.getElementById("storage-list");
+  const pipelineStripEl = document.getElementById("studio-pipeline-strip");
 
   let speechLang = getLang();
   let lastStorage = null;
+  let lastFlags = {
+    feature_text_norm: true,
+    feature_post_dsp: true,
+    feature_post_neural_enhance: false,
+  };
+
+  function renderPipelineStrip() {
+    if (!pipelineStripEl) return;
+    pipelineStripEl.innerHTML = "";
+    const items = [
+      ["workflow.pipe_text_norm", lastFlags.feature_text_norm !== false],
+      ["workflow.pipe_post_dsp", lastFlags.feature_post_dsp !== false],
+      ["workflow.pipe_neural", Boolean(lastFlags.feature_post_neural_enhance)],
+    ];
+    for (const [k, on] of items) {
+      const b = document.createElement("span");
+      b.className = on ? "badge-ok" : "badge";
+      b.textContent = `${t(k)}: ${on ? t("features.on") : t("features.off")}`;
+      pipelineStripEl.appendChild(b);
+    }
+  }
+
+  function setFeatureFlags(flags) {
+    if (flags && typeof flags === "object") {
+      lastFlags = { ...lastFlags, ...flags };
+    }
+    renderPipelineStrip();
+  }
   let currentFile = null;
   let pollTimer = null;
   let active = false;
@@ -291,7 +320,7 @@ export function initStudio({ onToast }) {
       refreshStorage();
       pollTimer = setInterval(() => {
         if (active && !document.hidden) refreshStorage();
-      }, 5000);
+      }, 8000);
     }
   }
 
@@ -351,7 +380,7 @@ export function initStudio({ onToast }) {
       resultCard.classList.remove("hidden");
       downloadBtn.href = res.download_url;
       downloadBtn.setAttribute("download", res.file);
-      outputMeta.textContent = `${res.file} · ${res.duration} ${t("studio.sec")}`;
+      outputMeta.textContent = `${res.file} · ${formatDuration(res.duration)}`;
       player.load(res.url, true);
       if (res.warning === "mp3_unavailable") {
         onToast(t("studio.mp3_fallback"), "error");
@@ -401,6 +430,7 @@ export function initStudio({ onToast }) {
     player.refreshLabels();
     renderPresetGrid();
     rebuildVoiceSelect();
+    renderPipelineStrip();
     if (lastStorage) renderStorage(lastStorage);
   }
 
@@ -412,10 +442,17 @@ export function initStudio({ onToast }) {
     }
   }
 
+  function setText(text) {
+    if (!textArea) return;
+    textArea.value = String(text || "");
+    updateChars();
+  }
+
   voiceSelect.addEventListener("change", syncPresetChips);
   setSpeechLang(getLang());
   updateChars();
+  renderPipelineStrip();
   loadPresets();
 
-  return { setVoices, refreshStorage, setActive, refreshLabels, setSpeechLang, loadPresets, selectVoice };
+  return { setVoices, refreshStorage, setActive, refreshLabels, setSpeechLang, loadPresets, selectVoice, setText, setFeatureFlags };
 }

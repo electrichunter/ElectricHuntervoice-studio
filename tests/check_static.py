@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 FE = ROOT / "frontend"
 
-ALLOWED_HEX = {"F8F9FB", "F1F3F5", "FFFFFF", "111827", "F05537", "D94326", "FDECE8", "16A34A"}
+ALLOWED_HEX = {"FAF9F6", "F2F0EC", "FFFFFF", "18181B", "F97316", "EA580C", "FFF1E6", "1E3A8A", "172554", "16A34A"}
 
 
 def flatten(obj: dict, prefix: str = "") -> set[str]:
@@ -66,10 +66,10 @@ def check_css() -> tuple[list[str], list[str]]:
         if hx not in ALLOWED_HEX:
             errors.append(f"disallowed hex #{hx}")
 
-    # rgba colors must be based on 17,24,39
+    # rgba colors must be based on 24,24,27
     for m in re.finditer(r"rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,", css):
         rgb = (m.group(1), m.group(2), m.group(3))
-        if rgb != ("17", "24", "39"):
+        if rgb != ("24", "24", "27"):
             errors.append(f"disallowed rgba{rgb}")
 
     # Strict spacing grid on padding|margin|gap|row-gap|column-gap

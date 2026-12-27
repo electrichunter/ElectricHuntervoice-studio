@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import importlib.util
 import math
 import re
 import shutil
@@ -12,11 +13,14 @@ import numpy as np
 import soundfile as sf
 from scipy import ndimage, signal
 
+from backend import config
 from backend.config import TEMP_DIR
 
 TARGET_SR = 24000
 CHUNK_SECONDS = 10.0
+MIN_VAD_CHUNK_SECONDS = 3.0
 AUTO_SPLIT_THRESHOLD = 15.0
+TARGET_LUFS = -20.0
 
 _DURATION_RE = re.compile(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)")
 
@@ -211,6 +215,126 @@ def estimate_snr(wav: np.ndarray, sr: int = TARGET_SR) -> float:
     return max(0.0, speech_db - noise_db)
 
 
+def _module_available(name: str) -> bool:
+    try:
+        return importlib.util.find_spec(name) is not None
+    except Exception:
+        return False
+
+
+def _k_weighting_sos(sr: int) -> np.ndarray:
+    """Approximate ITU-R BS.1770-4 K-weighting filter (high-shelf + RLB high-pass)."""
+    # Stage 1: pre-filter high-shelf (+4 dB around 1682 Hz)
+    f0 = 1681.974450955533
+    gain_db = 3.999843853973347
+    q = 0.7071752369554196
+    k = math.tan(math.pi * f0 / float(sr))
+    vh = 10.0 ** (gain_db / 20.0)
+    vb = vh ** 0.4996667741545416
+    a0 = 1.0 + k / q + k * k
+    b0 = (vh + vb * k / q + k * k) / a0
+    b1 = 2.0 * (k * k - vh) / a0
+    b2 = (vh - vb * k / q + k * k) / a0
+    a1 = 2.0 * (k * k - 1.0) / a0
+    a2 = (1.0 - k / q + k * k) / a0
+
+    # Stage 2: revised low-frequency B-weighting (high-pass ~38 Hz)
+    f0_2 = 38.13547087602444
+    q_2 = 0.5003270373238773
+    k2 = math.tan(math.pi * f0_2 / float(sr))
+    a0_2 = 1.0 + k2 / q_2 + k2 * k2
+    b0_2 = 1.0 / a0_2
+    b1_2 = -2.0 / a0_2
+    b2_2 = 1.0 / a0_2
+    a1_2 = 2.0 * (k2 * k2 - 1.0) / a0_2
+    a2_2 = (1.0 - k2 / q_2 + k2 * k2) / a0_2
+
+    return np.array(
+        [
+            [b0, b1, b2, 1.0, a1, a2],
+            [b0_2, b1_2, b2_2, 1.0, a1_2, a2_2],
+        ],
+        dtype=np.float64,
+    )
+
+
+def measure_lufs(wav: np.ndarray, sr: int = TARGET_SR) -> float:
+    """Integrated gated loudness estimate in LUFS (ITU-R BS.1770 K-weighted)."""
+    arr = np.asarray(wav, dtype=np.float64).reshape(-1)
+    if arr.size < max(64, int(sr * 0.05)):
+        rms = float(np.sqrt(np.mean(arr * arr))) if arr.size else 0.0
+        return -0.691 + 10.0 * math.log10(max(rms * rms, 1e-12))
+
+    try:
+        sos = _k_weighting_sos(sr)
+        weighted = signal.sosfilt(sos, arr)
+    except Exception:
+        weighted = arr
+
+    block_len = max(1, int(round(sr * 0.4)))
+    hop_len = max(1, int(round(sr * 0.1)))
+    if len(weighted) < block_len:
+        ms = float(np.mean(weighted * weighted))
+        return -0.691 + 10.0 * math.log10(max(ms, 1e-12))
+
+    n_blocks = 1 + (len(weighted) - block_len) // hop_len
+    stride = weighted.strides[0]
+    wins = np.lib.stride_tricks.as_strided(
+        weighted,
+        shape=(n_blocks, block_len),
+        strides=(stride * hop_len, stride),
+    )
+    z = np.mean(wins * wins, axis=1)
+    l_blocks = -0.691 + 10.0 * np.log10(np.maximum(z, 1e-12))
+
+    # Absolute gate (-70 LUFS)
+    abs_mask = l_blocks > -70.0
+    if not np.any(abs_mask):
+        return -70.0
+    abs_mean = float(np.mean(z[abs_mask]))
+    rel_gate = -0.691 + 10.0 * math.log10(max(abs_mean, 1e-12)) - 10.0
+
+    # Relative gate (-10 LU below ungated average)
+    rel_mask = abs_mask & (l_blocks > rel_gate)
+    final_mean = float(np.mean(z[rel_mask])) if np.any(rel_mask) else abs_mean
+    return -0.691 + 10.0 * math.log10(max(final_mean, 1e-12))
+
+
+def normalize_loudness(
+    wav: np.ndarray,
+    sr: int = TARGET_SR,
+    target_lufs: float = TARGET_LUFS,
+    peak_limit: float = 0.891,
+) -> tuple[np.ndarray, dict[str, Any]]:
+    """Normalize speech loudness toward -20 dB LUFS with -1 dBFS peak limiting."""
+    arr = np.asarray(wav, dtype=np.float32).reshape(-1)
+    if arr.size == 0:
+        return arr, {"status": "skipped", "lufs_before": -70.0, "lufs_after": -70.0, "gain_db": 0.0}
+
+    lufs_before = measure_lufs(arr, sr)
+    if lufs_before <= -65.0:
+        return arr, {"status": "skipped", "lufs_before": round(lufs_before, 2), "lufs_after": round(lufs_before, 2), "gain_db": 0.0}
+
+    gain_db = max(-24.0, min(24.0, float(target_lufs) - lufs_before))
+    gain_lin = 10.0 ** (gain_db / 20.0)
+    out = arr * gain_lin
+
+    peak = float(np.max(np.abs(out))) if out.size else 0.0
+    if peak > peak_limit:
+        out = out * (peak_limit / peak)
+
+    lufs_after = measure_lufs(out, sr)
+    return out.astype(np.float32), {
+        "status": "active",
+        "method": "itu_bs1770_lufs",
+        "target_lufs": float(target_lufs),
+        "lufs_before": round(lufs_before, 2),
+        "lufs_after": round(lufs_after, 2),
+        "gain_db": round(gain_db, 2),
+        "peak_limit": round(float(peak_limit), 3),
+    }
+
+
 def denoise(wav: np.ndarray, sr: int = TARGET_SR) -> np.ndarray:
     arr = np.asarray(wav, dtype=np.float32)
     n_orig = len(arr)
@@ -230,6 +354,144 @@ def denoise(wav: np.ndarray, sr: int = TARGET_SR) -> np.ndarray:
     if len(out) < n_orig:
         out = np.pad(out, (0, n_orig - len(out)))
     return out.astype(np.float32)
+
+
+def denoise_audio(wav: np.ndarray, sr: int = TARGET_SR) -> tuple[np.ndarray, str]:
+    """Use DeepFilterNet or Demucs if installed; otherwise fall back to SciPy spectral denoise."""
+    arr = np.asarray(wav, dtype=np.float32).reshape(-1)
+    if _module_available("df"):
+        try:
+            from df.enhance import enhance as df_enhance, init_df
+            import torch
+
+            model, df_state, _ = init_df(log_level="ERROR")
+            sr_df = int(getattr(df_state, "sr", lambda: 48000)())
+            work = resample(arr, sr, sr_df) if sr != sr_df else arr
+            t_wav = torch.from_numpy(work).unsqueeze(0)
+            out_t = df_enhance(model, df_state, t_wav)
+            out = out_t.squeeze(0).detach().cpu().numpy().astype(np.float32)
+            if sr_df != sr:
+                out = resample(out, sr_df, sr)
+            return out, "deepfilternet"
+        except Exception:
+            pass
+
+    if _module_available("demucs"):
+        try:
+            # Optional demucs vocal stem isolation (CPU to protect low-VRAM GPU)
+            import torch
+            from demucs.apply import apply_model
+            from demucs.pretrained import get_model
+
+            dm = get_model("htdemucs")
+            dm_sr = int(dm.samplerate)
+            work = resample(arr, sr, dm_sr) if sr != dm_sr else arr
+            stereo = np.stack([work, work], axis=0)
+            t_in = torch.from_numpy(stereo).unsqueeze(0)
+            with torch.inference_mode():
+                stems = apply_model(dm, t_in, device="cpu", progress=False)
+            voc_idx = dm.sources.index("vocals")
+            vocals = stems[0, voc_idx].mean(dim=0).cpu().numpy().astype(np.float32)
+            if dm_sr != sr:
+                vocals = resample(vocals, dm_sr, sr)
+            return vocals, "demucs_vocals"
+        except Exception:
+            pass
+
+    return denoise(arr, sr=sr), "scipy_spectral_fallback"
+
+
+def vad_trim_and_chunk(
+    wav: np.ndarray,
+    sr: int = TARGET_SR,
+    min_sec: float = MIN_VAD_CHUNK_SECONDS,
+    max_sec: float = CHUNK_SECONDS,
+) -> tuple[list[np.ndarray], str]:
+    """Detect speech regions using local Silero VAD if available, else adaptive energy+ZCR VAD."""
+    arr = np.asarray(wav, dtype=np.float32).reshape(-1)
+    if arr.size == 0:
+        return [], "none"
+
+    max_len = int(round(max_sec * sr))
+    min_len = int(round(min_sec * sr))
+
+    # Optional local Silero VAD (never downloads unexpectedly)
+    if _module_available("silero_vad"):
+        try:
+            import torch
+            from silero_vad import get_speech_timestamps, load_silero_vad
+
+            vad_sr = 16000
+            work = resample(arr, sr, vad_sr) if sr != vad_sr else arr
+            vmodel = load_silero_vad()
+            stamps = get_speech_timestamps(torch.from_numpy(work), vmodel, sampling_rate=vad_sr)
+            if stamps:
+                chunks: list[np.ndarray] = []
+                scale = float(sr) / float(vad_sr)
+                cur_start: int | None = None
+                cur_end: int | None = None
+                for st in stamps:
+                    s_i = max(0, int(round(st["start"] * scale)))
+                    e_i = min(len(arr), int(round(st["end"] * scale)))
+                    if cur_start is None:
+                        cur_start, cur_end = s_i, e_i
+                        continue
+                    if (e_i - cur_start) <= max_len:
+                        cur_end = e_i
+                    else:
+                        chunks.append(arr[cur_start:cur_end].copy())
+                        cur_start, cur_end = s_i, e_i
+                if cur_start is not None and cur_end is not None:
+                    chunks.append(arr[cur_start:cur_end].copy())
+                out: list[np.ndarray] = []
+                for ch in chunks:
+                    if len(ch) <= max_len:
+                        out.append(ch)
+                    else:
+                        for off in range(0, len(ch), max_len):
+                            sub = ch[off : off + max_len]
+                            if sub.size > 0:
+                                out.append(sub.copy())
+                if out:
+                    return out, "silero_vad"
+        except Exception:
+            pass
+
+    # Energy + ZCR fallback VAD
+    trimmed = trim_silence(arr, sr=sr, thresh_db=-45.0, keep_ms=20.0)
+    if trimmed.size == 0:
+        return [], "energy_vad_fallback"
+    if len(trimmed) <= max_len:
+        return [trimmed], "energy_vad_fallback"
+
+    # Split long speech at lowest-energy troughs inside [min_sec, max_sec] windows
+    out_chunks: list[np.ndarray] = []
+    hop = max(1, int(round(sr * 0.02)))
+    pos = 0
+    total = len(trimmed)
+    while pos < total:
+        remaining = total - pos
+        if remaining <= max_len:
+            piece = trimmed[pos:total]
+            if len(piece) >= int(0.5 * sr):
+                out_chunks.append(piece.copy())
+            break
+        search_start = pos + min(min_len, remaining // 2)
+        search_end = min(total, pos + max_len)
+        seg = trimmed[search_start:search_end]
+        if len(seg) < hop * 2:
+            cut = search_end
+        else:
+            n_f = len(seg) // hop
+            frames = seg[: n_f * hop].reshape(n_f, hop)
+            rms = np.sqrt(np.mean(frames.astype(np.float64) ** 2, axis=1))
+            min_idx = int(np.argmin(rms))
+            cut = search_start + min_idx * hop
+            if cut <= pos + int(0.5 * sr):
+                cut = search_end
+        out_chunks.append(trimmed[pos:cut].copy())
+        pos = cut
+    return out_chunks, "energy_vad_fallback"
 
 
 def measure_quality(wav: np.ndarray, sr: int, clip_ratio: float) -> dict[str, Any]:
@@ -260,51 +522,81 @@ def measure_quality(wav: np.ndarray, sr: int, clip_ratio: float) -> dict[str, An
     }
 
 
-def _preprocess_array(mono_orig: np.ndarray, sr: int) -> tuple[np.ndarray, dict[str, Any]]:
+def _preprocess_array(
+    mono_orig: np.ndarray,
+    sr: int,
+    flags: dict[str, bool] | None = None,
+) -> tuple[np.ndarray, dict[str, Any]]:
+    ff = flags if flags is not None else config.get_feature_flags()
     arr = np.asarray(mono_orig, dtype=np.float32)
     if arr.size == 0:
         raise AudioError("audio_unreadable", "Empty audio")
     clip_ratio = float(np.mean(np.abs(arr) > 0.99))
 
     wav = resample(arr, sr, TARGET_SR)
-    wav = trim_silence(wav, TARGET_SR, thresh_db=-45.0, keep_ms=20.0)
+    pipeline: dict[str, Any] = {
+        "vad_chunk": {"status": "disabled", "method": "none"},
+        "denoise": {"status": "disabled", "method": "none"},
+        "loudness_norm": {"status": "disabled", "method": "none"},
+    }
+
+    if ff.get("feature_pre_vad_chunk", True):
+        wav = trim_silence(wav, TARGET_SR, thresh_db=-45.0, keep_ms=20.0)
+        pipeline["vad_chunk"] = {"status": "active", "method": "silero_vad" if _module_available("silero_vad") else "energy_vad_fallback"}
 
     if len(wav) < int(0.5 * TARGET_SR):
         raise AudioError("audio_too_short", "Audio shorter than 0.5 seconds after trim")
 
     quality = measure_quality(wav, TARGET_SR, clip_ratio)
 
-    if quality["snr_db"] < 35.0:
-        wav = denoise(wav, TARGET_SR)
+    if ff.get("feature_pre_denoise", True):
+        if quality["snr_db"] < 35.0:
+            wav, d_method = denoise_audio(wav, TARGET_SR)
+            pipeline["denoise"] = {"status": "active", "method": d_method}
+        else:
+            pipeline["denoise"] = {"status": "active", "method": "skipped_high_snr"}
 
-    peak = float(np.max(np.abs(wav))) if len(wav) > 0 else 0.0
-    if peak > 1e-6:
-        wav = wav * (0.89 / peak)
+    if ff.get("feature_pre_loudness_norm", True):
+        wav, norm_info = normalize_loudness(wav, TARGET_SR, target_lufs=TARGET_LUFS, peak_limit=0.891)
+        pipeline["loudness_norm"] = norm_info
+        quality["lufs_db"] = norm_info.get("lufs_after", TARGET_LUFS)
+    else:
+        peak = float(np.max(np.abs(wav))) if len(wav) > 0 else 0.0
+        if peak > 0.99:
+            wav = wav * (0.99 / peak)
 
+    quality["pipeline"] = pipeline
     return wav.astype(np.float32), quality
 
 
-def preprocess(path: str | Path) -> tuple[np.ndarray, dict[str, Any]]:
+def preprocess(
+    path: str | Path,
+    flags: dict[str, bool] | None = None,
+) -> tuple[np.ndarray, dict[str, Any]]:
     raw_2d, sr = load_any(path)
     mono_orig = to_mono(raw_2d)
-    return _preprocess_array(mono_orig, sr)
+    return _preprocess_array(mono_orig, sr, flags=flags)
 
 
 def split_and_preprocess(
     path: str | Path,
     chunk_sec: float = CHUNK_SECONDS,
     split_threshold: float = AUTO_SPLIT_THRESHOLD,
+    flags: dict[str, bool] | None = None,
 ) -> tuple[list[tuple[np.ndarray, dict[str, Any]]], dict[str, Any]]:
+    ff = flags if flags is not None else config.get_feature_flags()
     p = Path(path)
     dur = probe_duration(p)
-    if dur <= split_threshold:
-        wav, q = preprocess(p)
+    vad_on = bool(ff.get("feature_pre_vad_chunk", True))
+    if dur <= split_threshold or not vad_on:
+        wav, q = preprocess(p, flags=ff)
         return [(wav, q)], {
             "auto_split": False,
             "original_duration": q["duration"],
             "chunks_created": 1,
             "chunks_skipped": 0,
             "chunk_seconds": int(chunk_sec),
+            "pipeline": q.get("pipeline") or {},
         }
 
     results: list[tuple[np.ndarray, dict[str, Any]]] = []
@@ -323,7 +615,7 @@ def split_and_preprocess(
                     break
                 mono = to_mono(block)
                 try:
-                    wav, q = _preprocess_array(mono, sr)
+                    wav, q = _preprocess_array(mono, sr, flags=ff)
                     results.append((wav, q))
                 except AudioError:
                     skipped += 1
@@ -370,7 +662,7 @@ def split_and_preprocess(
             for seg_file in sorted(seg_dir.glob("seg_*.wav")):
                 try:
                     data, s_sr = sf.read(str(seg_file), dtype="float32", always_2d=True)
-                    wav, q = _preprocess_array(to_mono(data), int(s_sr))
+                    wav, q = _preprocess_array(to_mono(data), int(s_sr), flags=ff)
                     results.append((wav, q))
                 except AudioError:
                     skipped += 1
@@ -386,20 +678,26 @@ def split_and_preprocess(
         "chunks_created": len(results),
         "chunks_skipped": skipped,
         "chunk_seconds": int(chunk_sec),
+        "pipeline": (results[0][1].get("pipeline") if results else {}),
     }
 
 
-def analyze_file(path: str | Path) -> dict[str, Any]:
+def analyze_file(
+    path: str | Path,
+    flags: dict[str, bool] | None = None,
+) -> dict[str, Any]:
+    ff = flags if flags is not None else config.get_feature_flags()
     p = Path(path)
     dur = probe_duration(p)
     if dur <= AUTO_SPLIT_THRESHOLD:
-        _wav, q = preprocess(p)
+        _wav, q = preprocess(p, flags=ff)
         return {
             "quality": q,
             "auto_split": False,
             "original_duration": q["duration"],
             "estimated_chunks": 1,
             "chunk_seconds": int(CHUNK_SECONDS),
+            "pipeline": q.get("pipeline") or {},
         }
 
     # Sample up to 5 evenly spaced 10-second windows without loading full audio into RAM

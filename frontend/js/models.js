@@ -18,10 +18,13 @@ function statusLabel(status) {
   return t(`models.status.${status}`);
 }
 
-export function initModels({ onToast, onModelReady, onDataChanged, onVoicesRefresh }) {
+export function initModels({ onToast, onModelReady, onDataChanged, onVoicesRefresh, onOpenSettings }) {
   const modal = document.getElementById("model-modal");
   const closeBtn = document.getElementById("model-modal-close");
   const cardsEl = document.getElementById("model-cards");
+  const asrCardsEl = document.getElementById("asr-model-cards");
+  const asrSectionBadge = document.getElementById("asr-section-badge");
+  const asrDisabledNotice = document.getElementById("asr-disabled-notice");
   const startBtn = document.getElementById("model-start-btn");
   const detectedBox = document.getElementById("detected-local-box");
   const detectedList = document.getElementById("detected-local-list");
@@ -43,11 +46,13 @@ export function initModels({ onToast, onModelReady, onDataChanged, onVoicesRefre
   const dlWarnings = document.getElementById("dl-warnings");
   const dlCancelBtn = document.getElementById("dl-cancel-btn");
   const dlRetryBtn = document.getElementById("dl-retry-btn");
+  const openSettingsBtn = document.getElementById("modal-open-settings-btn");
 
   let data = null;
   let selectedId = "";
   let eventSource = null;
   let lastFailedId = "";
+  let lastFailedCategory = "tts";
   let scrolledForDownload = false;
 
   function isDownloadingState(st) {
@@ -139,6 +144,7 @@ export function initModels({ onToast, onModelReady, onDataChanged, onVoicesRefre
 
       if (snap.state === "error" || snap.state === "cancelled") {
         lastFailedId = snap.model_id || lastFailedId;
+        lastFailedCategory = snap.category || lastFailedCategory;
         stopStream();
         await refresh(false);
         if (snap.state === "error") {
@@ -147,6 +153,10 @@ export function initModels({ onToast, onModelReady, onDataChanged, onVoicesRefre
       } else if (snap.state === "done") {
         stopStream();
         await refresh(false);
+        if (snap.category === "asr") {
+          onToast(t("models.asr_selected_ok"), "ok");
+          return;
+        }
         const dlModel = data && (data.models || []).find((x) => x.id === snap.model_id);
         if (dlModel && !dlModel.runtime_available) {
           onToast(t("models.downloaded_needs_pkg", { name: dlModel.name }), "error");
@@ -198,16 +208,120 @@ export function initModels({ onToast, onModelReady, onDataChanged, onVoicesRefre
     }
   }
 
-  async function handleSelectAsr(repoId) {
+  async function handleSelectAsr(payload) {
+    const body = typeof payload === "string" ? { repo_id: payload } : payload;
     try {
-      const res = await api("POST", "/api/models/asr", { repo_id: repoId });
-      data = res.models;
-      renderDetected();
-      renderCards();
+      const res = await api("POST", "/api/asr/select", body);
+      await refresh(false);
       if (onDataChanged) onDataChanged(data);
       onToast(t("models.asr_selected_ok"), "ok");
+      return res;
     } catch (err) {
       onToast(t(`errors.${err.code || "invalid_setting"}`), "error");
+      return null;
+    }
+  }
+
+  function renderAsrCards() {
+    if (!asrCardsEl || !data) return;
+    asrCardsEl.innerHTML = "";
+    const asrModels = data.asr_models || [];
+    const asrEnabled = data.asr_enabled !== false;
+
+    if (asrDisabledNotice) {
+      asrDisabledNotice.classList.toggle("hidden", asrEnabled);
+    }
+    if (asrSectionBadge) {
+      asrSectionBadge.className = asrEnabled ? "badge-ok" : "badge";
+      asrSectionBadge.textContent = asrEnabled ? t("features.on") : t("asr.status_disabled");
+    }
+
+    for (const m of asrModels) {
+      const card = document.createElement("div");
+      card.className = `model-card${m.active ? " selected" : ""}${!asrEnabled ? " asr-card-disabled" : ""}`;
+
+      const head = document.createElement("div");
+      head.className = "model-card-head";
+      const memBadge = document.createElement("span");
+      memBadge.className = "badge";
+      memBadge.textContent = t(`asr.${m.memory_label_key || "low_mem_fast"}`);
+
+      const statusBadge = document.createElement("span");
+      const stKey = m.status || "not_downloaded";
+      statusBadge.className = stKey === "ready" ? "badge-ok" : "badge";
+      statusBadge.textContent = stKey === "disabled" ? t("asr.status_disabled") : statusLabel(stKey);
+      head.append(memBadge, statusBadge);
+
+      const title = document.createElement("h3");
+      title.className = "model-card-title";
+      title.textContent = m.name;
+
+      const repo = document.createElement("div");
+      repo.className = "model-card-repo";
+      repo.textContent = m.repo_id;
+
+      const badges = document.createElement("div");
+      badges.className = "btn-row";
+      if (m.low_vram_warning) {
+        const warn = document.createElement("span");
+        warn.className = "badge-warn";
+        warn.textContent = t("models.low_vram_warn");
+        badges.appendChild(warn);
+      }
+      if (!m.runtime_available && m.fallback_available) {
+        const fb = document.createElement("span");
+        fb.className = "badge";
+        fb.textContent = t("asr.fallback_ready");
+        badges.appendChild(fb);
+      }
+
+      const kv = document.createElement("div");
+      kv.className = "kv-list";
+      kv.append(
+        kvLine(t("asr.speed"), t(`asr.tiers.${m.speed_tier || "fast"}`)),
+        kvLine(t("asr.accuracy"), t(`asr.tiers.${m.accuracy_tier || "high"}`)),
+        kvLine(t("asr.memory"), `${m.vram_req} · ${m.size_gb} GB`),
+        kvLine(t("asr.languages"), m.languages || "-"),
+        kvLine(t("asr.usage"), t(`asr.${m.usage_key || "asr_usage_small"}`)),
+      );
+
+      const actRow = document.createElement("div");
+      actRow.className = "btn-row btn-end";
+      const isCached = m.status === "cached" || m.status === "ready";
+      if (m.cached_bytes > 0 && m.status !== "downloading") {
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn btn-danger";
+        delBtn.textContent = t("models.delete");
+        delBtn.addEventListener("click", async () => {
+          await handleDeleteModel({
+            modelId: m.id,
+            repoId: m.repo_id,
+            name: m.name,
+            size: m.cached_human || `${m.size_gb} GB`,
+          });
+        });
+        actRow.appendChild(delBtn);
+      }
+
+      const actBtn = document.createElement("button");
+      actBtn.type = "button";
+      actBtn.className = isCached ? "btn" : "btn btn-primary";
+      actBtn.disabled = !asrEnabled || m.status === "downloading";
+      actBtn.textContent = isCached ? (m.active ? t("models.active_asr") : t("models.use_asr")) : t("models.download_now");
+      actBtn.addEventListener("click", async () => {
+        if (isCached) {
+          await handleSelectAsr({ model_id: m.id });
+        } else {
+          await triggerDownload(m.id, true);
+        }
+      });
+      actRow.appendChild(actBtn);
+
+      card.append(head, title, repo);
+      if (badges.childElementCount > 0) card.appendChild(badges);
+      card.append(kv, actRow);
+      asrCardsEl.appendChild(card);
     }
   }
 
@@ -230,6 +344,7 @@ export function initModels({ onToast, onModelReady, onDataChanged, onVoicesRefre
       data = res.models;
       renderDetected();
       renderCards();
+      renderAsrCards();
       if (onDataChanged) onDataChanged(data);
       onToast(t("models.deleted_ok", { size: res.freed_human || "0 MB" }), "ok");
     } catch (err) {
@@ -555,14 +670,15 @@ export function initModels({ onToast, onModelReady, onDataChanged, onVoicesRefre
     }
   }
 
-  async function triggerDownload(modelId) {
+  async function triggerDownload(modelId, isAsr = false) {
     if (!modelId) return;
-    selectedId = modelId;
+    if (!isAsr) selectedId = modelId;
     openModal();
     scrolledForDownload = false;
     startBtn.disabled = true;
     try {
-      const snap = await api("POST", "/api/models/download", { model_id: modelId });
+      const url = isAsr ? "/api/asr/download" : "/api/models/download";
+      const snap = await api("POST", url, { model_id: modelId });
       renderTelemetry(snap);
       scrollToDownloadPanel();
       scrolledForDownload = true;
@@ -592,6 +708,7 @@ export function initModels({ onToast, onModelReady, onDataChanged, onVoicesRefre
     closeBtn.classList.toggle("hidden", !data.setup_complete);
     renderDetected();
     renderCards();
+    renderAsrCards();
     renderTelemetry(data.download);
 
     if (onDataChanged) onDataChanged(data);
@@ -662,15 +779,27 @@ export function initModels({ onToast, onModelReady, onDataChanged, onVoicesRefre
 
   dlRetryBtn.addEventListener("click", async () => {
     const id = lastFailedId || selectedId;
-    if (id) await triggerDownload(id);
+    if (id) await triggerDownload(id, lastFailedCategory === "asr");
   });
 
   closeBtn.addEventListener("click", closeModal);
+
+  if (openSettingsBtn && onOpenSettings) {
+    openSettingsBtn.addEventListener("click", () => {
+      if (data && data.setup_complete) {
+        modal.classList.add("hidden");
+      } else {
+        modal.classList.add("hidden");
+      }
+      onOpenSettings();
+    });
+  }
 
   function refreshLabels() {
     if (!data) return;
     renderDetected();
     renderCards();
+    renderAsrCards();
     renderTelemetry(data.download);
   }
 

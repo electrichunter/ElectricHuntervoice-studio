@@ -6,9 +6,10 @@ import { initModels } from "./models.js";
 import { initSpecs } from "./specs.js";
 import { initStudio } from "./studio.js";
 import { initSystem } from "./system.js";
+import { initTranscribe } from "./transcribe.js";
 import { createPlayer } from "./waveform.js";
 
-const VALID_PAGES = ["home", "lab", "studio", "system", "guide", "specs"];
+const VALID_PAGES = ["home", "lab", "studio", "transcribe", "system", "guide", "specs"];
 
 function showToast(message, kind = "error") {
   const container = document.getElementById("toast-container");
@@ -28,8 +29,10 @@ function updateLangButtons() {
 
 async function bootstrap() {
   let settingsLang = "tr";
+  let initialSettings = {};
   try {
     const settings = await api("GET", "/api/settings");
+    initialSettings = settings || {};
     settingsLang = settings.ui_lang || "tr";
   } catch {
     // ignore
@@ -207,14 +210,38 @@ async function bootstrap() {
     });
   }
 
+  let transcribe = null;
+
   const lab = initLab({
     onToast: showToast,
     onVoicesChanged: (voices) => {
       homeVoices = voices || [];
       studio.setVoices(homeVoices);
+      if (transcribe) transcribe.setVoices(homeVoices);
       rebuildHomeVoiceSelect();
     },
+    onGoStudio: () => navigate("studio"),
   });
+  lab.setFeatureFlags(initialSettings);
+  studio.setFeatureFlags(initialSettings);
+
+  transcribe = initTranscribe({
+    onToast: showToast,
+    onOpenModels: () => {
+      modelsUI.refresh(false).then(() => modelsUI.openModal());
+    },
+    onOpenSettings: () => navigate("system"),
+    onSendToStudio: (text, voiceId) => {
+      if (text) studio.setText(text);
+      if (voiceId) studio.selectVoice(voiceId);
+      navigate("studio");
+    },
+    onVoicesRefresh: () => lab.refresh(),
+    onTriggerAsrDownload: async (modelId) => {
+      await modelsUI.triggerDownload(modelId, true);
+    },
+  });
+  transcribe.setFeatureFlags(initialSettings);
 
   const navBtns = document.querySelectorAll("#main-nav .nav-btn");
   const pages = document.querySelectorAll(".page[data-page]");
@@ -229,6 +256,7 @@ async function bootstrap() {
     studio.setActive(target === "studio");
     if (target === "system") system.refresh();
     if (target === "lab") lab.refresh();
+    if (target === "transcribe" && transcribe) transcribe.refresh();
     if (target === "guide") guide.render();
     if (target === "specs" && specs) specs.refresh();
     if (window.location.hash !== `#${target}`) {
@@ -311,6 +339,12 @@ async function bootstrap() {
     onDataChanged: (d) => {
       lastModelData = d;
       lab.setLocalModels(d.detected_local || []);
+      const activeAsr = (d.asr_models || []).find((x) => x.active);
+      lab.setFeatureFlags(
+        { feature_asr_enabled: d.asr_enabled !== false },
+        activeAsr ? activeAsr.name : (d.active_asr_model || "-"),
+      );
+      if (transcribe) transcribe.setModelsData(d);
       renderHome(d);
       const nextMid = d && d.active_model_id ? d.active_model_id : "";
       if (lastActiveModelId !== null && nextMid !== lastActiveModelId) {
@@ -326,6 +360,14 @@ async function bootstrap() {
       pollStatusOnce();
       navigate("studio");
     },
+    onOpenSettings: () => {
+      navigate("system");
+      const tokEl = document.getElementById("sys-hf-token");
+      if (tokEl) {
+        tokEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(() => tokEl.focus(), 150);
+      }
+    },
   });
 
   const system = initSystem({
@@ -336,6 +378,13 @@ async function bootstrap() {
     onEnvChanged: () => {
       pollStatusOnce();
       modelsUI.refresh(false);
+    },
+    onFeaturesChanged: (saved) => {
+      lab.setFeatureFlags(saved);
+      studio.setFeatureFlags(saved);
+      if (transcribe) transcribe.setFeatureFlags(saved);
+      modelsUI.refresh(false);
+      pollStatusOnce();
     },
   });
 
@@ -372,6 +421,7 @@ async function bootstrap() {
       guide.render();
       specs.refreshLabels();
       modelsUI.refreshLabels();
+      if (transcribe) transcribe.refreshLabels();
       renderHome(lastModelData);
       pollStatusOnce();
     });
@@ -382,20 +432,15 @@ async function bootstrap() {
   const envBanner = document.getElementById("env-notice-banner");
   let statusTimer = null;
   let lastStatus = null;
-  let envWarningsDismissed = false;
-  try {
-    envWarningsDismissed = sessionStorage.getItem("env_warnings_dismissed") === "1";
-  } catch {
-    // ignore
-  }
 
   function renderEnvBanner(st) {
     if (!envBanner || !st) return;
     envBanner.innerHTML = "";
     const hasRuntimeIssue = st.state === "runtime_missing" || (st.state === "error" && st.error);
-    const warns = envWarningsDismissed ? [] : (st.warnings || []);
 
-    if (!hasRuntimeIssue && !warns.length) {
+    // Only surface actual runtime/engine errors in the top banner; soft HF_TOKEN / symlink
+    // notices stay inside the Model Download modal & System settings instead of popping up every launch.
+    if (!hasRuntimeIssue) {
       envBanner.classList.add("hidden");
       return;
     }
@@ -403,7 +448,7 @@ async function bootstrap() {
     const head = document.createElement("div");
     head.className = "field-row";
     const title = document.createElement("strong");
-    title.textContent = hasRuntimeIssue ? t("warnings.runtime_banner_title") : t("warnings.env_banner_title");
+    title.textContent = t("warnings.runtime_banner_title");
     const acts = document.createElement("div");
     acts.className = "btn-row";
 
@@ -414,30 +459,12 @@ async function bootstrap() {
     guideBtn.addEventListener("click", () => navigate("guide"));
     acts.appendChild(guideBtn);
 
-    if (hasRuntimeIssue) {
-      const chgBtn = document.createElement("button");
-      chgBtn.type = "button";
-      chgBtn.className = "btn btn-primary";
-      chgBtn.textContent = t("models.change");
-      chgBtn.addEventListener("click", openModal);
-      acts.appendChild(chgBtn);
-    } else {
-      const disBtn = document.createElement("button");
-      disBtn.type = "button";
-      disBtn.className = "btn";
-      disBtn.textContent = "×";
-      disBtn.setAttribute("aria-label", t("models.close"));
-      disBtn.addEventListener("click", () => {
-        envWarningsDismissed = true;
-        try {
-          sessionStorage.setItem("env_warnings_dismissed", "1");
-        } catch {
-          // ignore
-        }
-        renderEnvBanner(lastStatus);
-      });
-      acts.appendChild(disBtn);
-    }
+    const chgBtn = document.createElement("button");
+    chgBtn.type = "button";
+    chgBtn.className = "btn btn-primary";
+    chgBtn.textContent = t("models.change");
+    chgBtn.addEventListener("click", openModal);
+    acts.appendChild(chgBtn);
 
     head.append(title, acts);
     envBanner.appendChild(head);
@@ -455,16 +482,14 @@ async function bootstrap() {
       envBanner.appendChild(p);
     }
 
-    for (const w of warns) {
-      const wp = document.createElement("p");
-      wp.textContent = t(`warnings.${w}`);
-      envBanner.appendChild(wp);
-    }
-
     envBanner.classList.remove("hidden");
   }
 
   async function pollStatusOnce() {
+    if (document.hidden && lastStatus) {
+      scheduleStatus(8000);
+      return;
+    }
     try {
       const st = await api("GET", "/api/status");
       lastStatus = st;
@@ -473,11 +498,11 @@ async function bootstrap() {
       statusText.textContent = t(`status.${st.state || "idle"}`);
       statusText.title = st.error || "";
       renderEnvBanner(st);
-      scheduleStatus(st.state === "ready" ? 15000 : 3000);
+      scheduleStatus(st.state === "loading" ? 5000 : 8000);
     } catch {
       statusDot.className = "status-dot error";
       statusText.textContent = t("status.error");
-      scheduleStatus(5000);
+      scheduleStatus(8000);
     }
   }
 

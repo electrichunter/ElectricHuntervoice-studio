@@ -116,9 +116,82 @@ MODEL_CATALOG: list[dict[str, Any]] = [
     },
 ]
 
+ASR_CATALOG: list[dict[str, Any]] = [
+    {
+        "id": "crisper_whisper_2",
+        "category": "asr",
+        "name": "CrisperWhisper 2",
+        "repo_id": "nyrahealth/faster_CrisperWhisper",
+        "runtime": "faster_whisper",
+        "runtime_module": "faster_whisper",
+        "runtime_pkg": "faster-whisper",
+        "pip_hint": "pip install faster-whisper",
+        "verify_cmd": 'python -c "import faster_whisper"',
+        "size_gb": 2.88,
+        "min_vram_gb": 2.5,
+        "vram_req": "~2–3.5 GB",
+        "min_cached_bytes": 50_000_000,
+        "speed_tier": "fast",
+        "accuracy_tier": "very_high",
+        "memory_label_key": "low_mem_fast",
+        "usage_key": "asr_usage_crisper",
+        "languages": "99 dil (TR/EN/DE)",
+        "supports_timestamps": True,
+        "supports_verbatim": True,
+    },
+    {
+        "id": "faster_whisper_small",
+        "category": "asr",
+        "name": "Faster-Whisper Small",
+        "repo_id": "Systran/faster-whisper-small",
+        "runtime": "faster_whisper",
+        "runtime_module": "faster_whisper",
+        "runtime_pkg": "faster-whisper",
+        "pip_hint": "pip install faster-whisper",
+        "verify_cmd": 'python -c "import faster_whisper"',
+        "size_gb": 0.45,
+        "min_vram_gb": 1.5,
+        "vram_req": "~1–2 GB (CPU/GPU)",
+        "min_cached_bytes": 50_000_000,
+        "speed_tier": "very_fast",
+        "accuracy_tier": "high",
+        "memory_label_key": "low_mem_fast",
+        "usage_key": "asr_usage_small",
+        "languages": "99 dil (CPU/GPU)",
+        "supports_timestamps": True,
+        "supports_verbatim": False,
+    },
+    {
+        "id": "parakeet_tdt_v3",
+        "category": "asr",
+        "name": "Parakeet-TDT-0.6B-v3",
+        "repo_id": "nvidia/parakeet-tdt-0.6b-v3",
+        "runtime": "nemo",
+        "runtime_module": "nemo",
+        "runtime_pkg": "nemo_toolkit[asr]",
+        "pip_hint": "pip install nemo_toolkit[asr]",
+        "verify_cmd": 'python -c "import nemo.collections.asr"',
+        "size_gb": 5.34,
+        "min_vram_gb": 3.5,
+        "vram_req": "~2.5–4 GB",
+        "min_cached_bytes": 50_000_000,
+        "speed_tier": "ultra_fast",
+        "accuracy_tier": "very_high",
+        "memory_label_key": "low_latency",
+        "usage_key": "asr_usage_parakeet",
+        "languages": "25 dil (TR/EN/DE)",
+        "supports_timestamps": True,
+        "supports_verbatim": False,
+    },
+]
+
 _CATALOG_BY_ID: dict[str, dict[str, Any]] = {m["id"]: m for m in MODEL_CATALOG}
 _CATALOG_BY_REPO: dict[str, dict[str, Any]] = {
     m["repo_id"].lower(): m for m in MODEL_CATALOG
+}
+_ASR_BY_ID: dict[str, dict[str, Any]] = {m["id"]: m for m in ASR_CATALOG}
+_ASR_BY_REPO: dict[str, dict[str, Any]] = {
+    m["repo_id"].lower(): m for m in ASR_CATALOG
 }
 
 
@@ -128,6 +201,29 @@ def get_catalog_entry(model_id: str) -> dict[str, Any] | None:
 
 def get_catalog_by_repo(repo_id: str) -> dict[str, Any] | None:
     return _CATALOG_BY_REPO.get((repo_id or "").strip().lower())
+
+
+def get_asr_entry(model_id: str) -> dict[str, Any] | None:
+    return _ASR_BY_ID.get((model_id or "").strip().lower())
+
+
+def get_asr_by_repo(repo_id: str) -> dict[str, Any] | None:
+    return _ASR_BY_REPO.get((repo_id or "").strip().lower())
+
+
+def get_any_catalog_entry(model_id: str) -> dict[str, Any] | None:
+    key = (model_id or "").strip().lower()
+    m = _CATALOG_BY_ID.get(key)
+    if m is not None:
+        out = dict(m)
+        out["category"] = "tts"
+        return out
+    a = _ASR_BY_ID.get(key)
+    if a is not None:
+        out = dict(a)
+        out["category"] = "asr"
+        return out
+    return None
 
 
 def _runtime_available(module_name: str) -> bool:
@@ -431,6 +527,19 @@ def is_model_cached(model_id: str) -> tuple[bool, int, int]:
     return False, 0, 0
 
 
+def is_asr_cached(model_id: str) -> tuple[bool, int, int]:
+    entry = get_asr_entry(model_id)
+    if entry is None:
+        return False, 0, 0
+    repos, _total = scan_hf_cache()
+    target = entry["repo_id"].lower()
+    for r in repos:
+        if r["repo_id"].lower() == target:
+            ok = r["size_bytes"] >= int(entry["min_cached_bytes"])
+            return ok, int(r["size_bytes"]), int(r["nb_files"])
+    return False, 0, 0
+
+
 def is_active_model_available(settings: dict[str, Any] | None = None) -> tuple[bool, bool]:
     """Return (weights_available, runtime_available) for the currently configured model."""
     s = settings if settings is not None else config.load_settings()
@@ -481,11 +590,20 @@ def runtime_info_for_settings(settings: dict[str, Any] | None = None) -> dict[st
     }
 
 
+def _effective_hf_token(settings: dict[str, Any] | None = None) -> str:
+    return config.get_effective_hf_token(settings)
+
+
 def _env_warnings() -> list[str]:
+    s = config.load_settings()
     warnings: list[str] = []
-    if platform.system() == "Windows" and os.environ.get("HF_HUB_DISABLE_SYMLINKS_WARNING") != "1":
+    symlink_hidden = (
+        bool(s.get("disable_symlinks_warning"))
+        or os.environ.get("HF_HUB_DISABLE_SYMLINKS_WARNING") == "1"
+    )
+    if platform.system() == "Windows" and not symlink_hidden:
         warnings.append("windows_symlink")
-    if not os.environ.get("HF_TOKEN", "").strip():
+    if not _effective_hf_token(s):
         warnings.append("hf_token_missing")
     return warnings
 
@@ -510,6 +628,7 @@ class DownloadManager:
     def _idle_state() -> dict[str, Any]:
         return {
             "state": "idle",
+            "category": "tts",
             "model_id": "",
             "model_name": "",
             "tier": "",
@@ -597,9 +716,10 @@ class DownloadManager:
             return snap
 
     def start(self, model_id: str, force: bool = False) -> dict[str, Any]:
-        entry = get_catalog_entry(model_id)
+        entry = get_any_catalog_entry(model_id)
         if entry is None:
             raise KeyError("model_not_found")
+        category = str(entry.get("category") or "tts")
 
         with self._lock:
             if self._state["state"] in ("queued", "downloading"):
@@ -607,9 +727,10 @@ class DownloadManager:
             self._cancel_event.clear()
             self._state = {
                 "state": "queued",
+                "category": category,
                 "model_id": entry["id"],
                 "model_name": entry["name"],
-                "tier": entry["tier"],
+                "tier": str(entry.get("tier") or ("asr" if category == "asr" else "")),
                 "repo_id": entry["repo_id"],
                 "files_done": 0,
                 "files_total": 0,
@@ -639,6 +760,14 @@ class DownloadManager:
         return snap
 
     def _activate_model(self, entry: dict[str, Any]) -> None:
+        if entry.get("category") == "asr":
+            config.save_settings(
+                {
+                    "asr_model_id": entry["id"],
+                    "asr_model": entry["repo_id"],
+                }
+            )
+            return
         config.save_settings(
             {
                 "model_id": entry["id"],
@@ -668,13 +797,16 @@ class DownloadManager:
     def _run_download(self, entry: dict[str, Any], force: bool) -> None:
         repo_id = entry["repo_id"]
         cache_dir = str(hf_cache_dir())
-        token = os.environ.get("HF_TOKEN", "").strip() or None
+        token = _effective_hf_token() or None
         warnings = _env_warnings()
 
         try:
             # Fast offline path when the full model is already cached
             if not force:
-                cached, cached_bytes, cached_files = is_model_cached(entry["id"])
+                if entry.get("category") == "asr":
+                    cached, cached_bytes, cached_files = is_asr_cached(entry["id"])
+                else:
+                    cached, cached_bytes, cached_files = is_model_cached(entry["id"])
                 if cached:
                     self._update(
                         state="done",
@@ -692,9 +824,17 @@ class DownloadManager:
                     self._activate_model(entry)
                     return
 
-            from huggingface_hub import HfApi, hf_hub_download, try_to_load_from_cache
+            config.apply_env_settings()
+            from huggingface_hub import HfApi, constants as hf_constants, hf_hub_download, try_to_load_from_cache
             from huggingface_hub.errors import HfHubHTTPError
             from tqdm.std import tqdm as BaseTqdm
+
+            try:
+                hf_constants.HF_HUB_DOWNLOAD_TIMEOUT = max(60, int(os.environ.get("HF_HUB_DOWNLOAD_TIMEOUT", "60")))
+                hf_constants.HF_HUB_ETAG_TIMEOUT = max(30, int(os.environ.get("HF_HUB_ETAG_TIMEOUT", "30")))
+                hf_constants.HF_HUB_DISABLE_XET = os.environ.get("HF_HUB_DISABLE_XET", "1") == "1"
+            except Exception:
+                pass
 
             if self._cancel_event.is_set():
                 raise _DownloadCancelled()
@@ -827,14 +967,46 @@ class DownloadManager:
                     total_bytes=total_bytes,
                 )
                 before_bytes = byte_counter[0]
-                local_path = hf_hub_download(
-                    repo_id=repo_id,
-                    filename=fname,
-                    cache_dir=cache_dir,
-                    token=token,
-                    force_download=force,
-                    tqdm_class=_make_tqdm_class(fname),
-                )
+                local_path = None
+                last_exc: Exception | None = None
+                for attempt in range(3):
+                    if cancel_event.is_set():
+                        raise _DownloadCancelled()
+                    try:
+                        local_path = hf_hub_download(
+                            repo_id=repo_id,
+                            filename=fname,
+                            cache_dir=cache_dir,
+                            token=token,
+                            force_download=force and attempt == 0,
+                            tqdm_class=_make_tqdm_class(fname),
+                        )
+                        last_exc = None
+                        break
+                    except _DownloadCancelled:
+                        raise
+                    except Exception as f_exc:
+                        last_exc = f_exc
+                        msg_low = str(f_exc).lower()
+                        is_retryable = (
+                            isinstance(f_exc, (ConnectionError, TimeoutError, OSError))
+                            or "timed out" in msg_low
+                            or "timeout" in msg_low
+                            or "connection" in msg_low
+                        )
+                        if not is_retryable or attempt >= 2:
+                            raise
+                        self._update(
+                            state="downloading",
+                            current_file=f"{fname} (retry {attempt + 1}/2)",
+                            files_done=files_done,
+                            files_total=files_total,
+                            transferred_bytes=min(byte_counter[0], total_bytes),
+                            total_bytes=total_bytes,
+                        )
+                        time.sleep(1.5 * (attempt + 1))
+                if last_exc is not None:
+                    raise last_exc
                 # Ensure accounted bytes match actual downloaded file size if tqdm skipped small files
                 if byte_counter[0] == before_bytes:
                     actual_sz = sz
@@ -902,6 +1074,10 @@ class DownloadManager:
                 err_code = "network_error"
             elif "429" in msg or "rate limit" in msg.lower():
                 err_code = "rate_limit"
+            print(
+                f"[HATA İNDİRME] model={entry['id']} repo={repo_id} -> code={err_code} | {msg}",
+                flush=True,
+            )
             self._update(
                 state="error",
                 speed_mbps=0.0,
@@ -913,6 +1089,100 @@ class DownloadManager:
 
 
 download_manager = DownloadManager()
+
+
+def get_cached_asr_fallback() -> dict[str, Any] | None:
+    """Return ready-to-use locally cached Whisper repo info if present."""
+    repos, _ = scan_hf_cache()
+    for repo_id in ("openai/whisper-large-v3-turbo", "openai/whisper-small", "openai/whisper-base"):
+        match = next((r for r in repos if r["repo_id"].lower() == repo_id.lower()), None)
+        if match is not None and int(match.get("size_bytes") or 0) >= 50_000_000:
+            return {
+                "repo_id": match["repo_id"],
+                "size_bytes": int(match["size_bytes"]),
+                "size_human": match["size_human"],
+            }
+    return None
+
+
+def list_asr_models(
+    hw: dict[str, Any] | None = None,
+    settings: dict[str, Any] | None = None,
+) -> list[dict[str, Any]]:
+    s = settings if settings is not None else config.load_settings()
+    h = hw if hw is not None else {}
+    repos, _ = scan_hf_cache()
+    repo_map = {r["repo_id"].lower(): r for r in repos}
+    dl_snap = download_manager.snapshot()
+    vram_total = float(h.get("vram_total_gb") or 0.0)
+    has_cuda = bool(h.get("cuda"))
+    has_mps = bool(h.get("mps"))
+    active_asr_id = str(s.get("asr_model_id") or "").strip().lower()
+    active_asr_repo = str(s.get("asr_model") or "").strip().lower()
+    fallback_avail = _runtime_available("transformers")
+    asr_enabled = bool(s.get("feature_asr_enabled", True))
+
+    out: list[dict[str, Any]] = []
+    for entry in ASR_CATALOG:
+        rinfo = repo_map.get(entry["repo_id"].lower())
+        cached_bytes = int(rinfo["size_bytes"]) if rinfo else 0
+        cached_files = int(rinfo["nb_files"]) if rinfo else 0
+        is_cached = cached_bytes >= int(entry["min_cached_bytes"])
+        is_active = (active_asr_id == entry["id"]) or (
+            active_asr_repo == entry["repo_id"].lower()
+        )
+        is_downloading = (
+            dl_snap["state"] in ("queued", "downloading")
+            and dl_snap["model_id"] == entry["id"]
+        )
+        if not asr_enabled:
+            status = "disabled"
+        elif is_downloading:
+            status = "downloading"
+        elif is_cached and is_active:
+            status = "ready"
+        elif is_cached:
+            status = "cached"
+        else:
+            status = "not_downloaded"
+
+        low_vram_warning = (
+            (has_cuda and entry["min_vram_gb"] > vram_total)
+            or (not has_cuda and not has_mps and entry["min_vram_gb"] >= 3.0)
+        )
+        rt_ok = _runtime_available(entry["runtime_module"])
+        out.append(
+            {
+                "id": entry["id"],
+                "category": "asr",
+                "name": entry["name"],
+                "repo_id": entry["repo_id"],
+                "runtime": entry["runtime"],
+                "runtime_available": rt_ok,
+                "fallback_available": fallback_avail,
+                "runtime_pkg": entry["runtime_pkg"],
+                "pip_hint": entry["pip_hint"],
+                "verify_cmd": entry["verify_cmd"],
+                "size_gb": entry["size_gb"],
+                "cached_bytes": cached_bytes,
+                "cached_human": storage.human_size(cached_bytes),
+                "cached_files": cached_files,
+                "vram_req": entry["vram_req"],
+                "min_vram_gb": entry["min_vram_gb"],
+                "low_vram_warning": bool(low_vram_warning),
+                "speed_tier": entry["speed_tier"],
+                "accuracy_tier": entry["accuracy_tier"],
+                "memory_label_key": entry["memory_label_key"],
+                "usage_key": entry["usage_key"],
+                "languages": entry["languages"],
+                "supports_timestamps": bool(entry["supports_timestamps"]),
+                "supports_verbatim": bool(entry["supports_verbatim"]),
+                "status": status,
+                "active": bool(is_active),
+                "enabled": asr_enabled,
+            }
+        )
+    return out
 
 
 def list_models(hw: dict[str, Any], settings: dict[str, Any]) -> dict[str, Any]:
@@ -1011,15 +1281,16 @@ def list_models(hw: dict[str, Any], settings: dict[str, Any]) -> dict[str, Any]:
                     "deletable": True,
                 }
             )
-        elif "whisper" in rid_low:
-            is_fw = "faster-whisper" in rid_low
-            asr_sup = not is_fw
+        elif get_asr_by_repo(r["repo_id"]) is not None or "whisper" in rid_low:
+            asr_entry = get_asr_by_repo(r["repo_id"])
+            asr_sup = True
+            active_asr_id = str(settings.get("asr_model_id") or "").strip().lower()
             detected_local.append(
                 {
-                    "name": r["repo_id"],
+                    "name": asr_entry["name"] if asr_entry else r["repo_id"],
                     "source": "hf_cache",
                     "role": "asr",
-                    "action": "use_asr" if asr_sup else "inspect",
+                    "action": "use_asr",
                     "partial": False,
                     "path": r["repo_path"],
                     "repo_id": r["repo_id"],
@@ -1028,8 +1299,11 @@ def list_models(hw: dict[str, Any], settings: dict[str, Any]) -> dict[str, Any]:
                     "nb_files": r["nb_files"],
                     "selectable": False,
                     "asr_supported": asr_sup,
-                    "asr_active": bool(asr_sup and rid_low == active_asr),
-                    "model_id": "",
+                    "asr_active": bool(
+                        rid_low == active_asr
+                        or (asr_entry is not None and active_asr_id == asr_entry["id"])
+                    ),
+                    "model_id": asr_entry["id"] if asr_entry else "",
                     "local_path": "",
                     "deletable": True,
                 }
@@ -1076,8 +1350,13 @@ def list_models(hw: dict[str, Any], settings: dict[str, Any]) -> dict[str, Any]:
             }
         detected_local.append(wm_copy)
 
+    asr_models_out = list_asr_models(hw, settings)
     return {
         "models": catalog_out,
+        "asr_models": asr_models_out,
+        "asr_enabled": bool(settings.get("feature_asr_enabled", True)),
+        "active_asr_model_id": str(settings.get("asr_model_id") or ""),
+        "active_asr_model": str(settings.get("asr_model") or ""),
         "detected_local": detected_local,
         "cache_info": {
             "path": str(hf_cache_dir()),
@@ -1098,16 +1377,47 @@ def list_models(hw: dict[str, Any], settings: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def select_asr_model(repo_id: str) -> dict[str, Any]:
-    rid = (repo_id or "").strip()
-    if not rid or "faster-whisper" in rid.lower():
+def select_asr_model(repo_id: str | None = None, model_id: str | None = None) -> dict[str, Any]:
+    raw_id = (model_id or "").strip()
+    raw_repo = (repo_id or "").strip()
+
+    asr_entry = get_asr_entry(raw_id) if raw_id else None
+    if asr_entry is None and raw_repo:
+        asr_entry = get_asr_entry(raw_repo) or get_asr_by_repo(raw_repo)
+
+    if asr_entry is not None:
+        cached, _sz, _nf = is_asr_cached(asr_entry["id"])
+        if not cached:
+            raise ValueError("model_not_downloaded")
+        saved = config.save_settings(
+            {
+                "asr_model_id": asr_entry["id"],
+                "asr_model": asr_entry["repo_id"],
+            }
+        )
+        return {
+            "asr_model_id": saved["asr_model_id"],
+            "asr_model": saved["asr_model"],
+            "name": asr_entry["name"],
+            "runtime_available": _runtime_available(asr_entry["runtime_module"]),
+            "fallback_available": _runtime_available("transformers"),
+        }
+
+    rid = raw_repo or raw_id
+    if not rid:
         raise ValueError("invalid_setting")
     repos, _ = scan_hf_cache()
     match = next((r for r in repos if r["repo_id"].lower() == rid.lower()), None)
     if match is None:
         raise ValueError("model_not_downloaded")
-    saved = config.save_settings({"asr_model": match["repo_id"]})
-    return {"asr_model": saved["asr_model"]}
+    saved = config.save_settings({"asr_model": match["repo_id"], "asr_model_id": ""})
+    return {
+        "asr_model_id": saved["asr_model_id"],
+        "asr_model": saved["asr_model"],
+        "name": match["repo_id"],
+        "runtime_available": True,
+        "fallback_available": _runtime_available("transformers"),
+    }
 
 
 def is_allowed_model_folder(path_str: str) -> Path | None:
@@ -1198,13 +1508,19 @@ def delete_cached_model(
 
     target_repo = (repo_id or "").strip()
     cat_entry = None
+    asr_entry = None
     if model_id and model_id.strip():
-        cat_entry = get_catalog_entry(model_id.strip())
+        mid = model_id.strip()
+        cat_entry = get_catalog_entry(mid)
         if cat_entry is None:
+            asr_entry = get_asr_entry(mid)
+        if cat_entry is None and asr_entry is None:
             raise KeyError("model_not_found")
-        target_repo = cat_entry["repo_id"]
+        target_repo = (cat_entry or asr_entry)["repo_id"]  # type: ignore[index]
     elif target_repo:
         cat_entry = get_catalog_by_repo(target_repo)
+        if cat_entry is None:
+            asr_entry = get_asr_by_repo(target_repo)
     else:
         raise KeyError("model_not_found")
 
@@ -1244,8 +1560,12 @@ def delete_cached_model(
     ):
         updates["model_id"] = ""
         active_was_deleted = True
-    if str(settings.get("asr_model") or "").strip().lower() == target_repo.lower():
+    if (
+        str(settings.get("asr_model") or "").strip().lower() == target_repo.lower()
+        or (asr_entry and str(settings.get("asr_model_id") or "").strip().lower() == asr_entry["id"])
+    ):
         updates["asr_model"] = config.DEFAULT_SETTINGS["asr_model"]
+        updates["asr_model_id"] = config.DEFAULT_SETTINGS["asr_model_id"]
     if updates:
         config.save_settings(updates)
 

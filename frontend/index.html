@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ses Stüdyosu</title>
+  <title>EHvoice (Beta)</title>
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
   <link rel="stylesheet" href="/static/css/style.css">
 </head>
@@ -11,14 +11,18 @@
   <div class="app">
     <aside class="sidebar">
       <div class="brand">
-        <img class="brand-mark" src="/static/favicon.svg" alt="">
-        <h1 class="brand-title" data-i18n="app.title">Ses Stüdyosu</h1>
+        <img class="brand-mark" src="/static/favicon.svg" alt="EH">
+        <div class="brand-name-wrap">
+          <h1 class="brand-title" data-i18n="app.title">EHvoice</h1>
+          <span class="beta-stamp" data-i18n="app.beta">BETA</span>
+        </div>
       </div>
 
       <nav class="nav" id="main-nav">
         <button type="button" class="nav-btn active" data-nav="home" data-i18n="nav.home">Ana Sayfa</button>
         <button type="button" class="nav-btn" data-nav="lab" data-i18n="nav.lab">Ses Klonlama</button>
         <button type="button" class="nav-btn" data-nav="studio" data-i18n="nav.studio">Ses Üretimi</button>
+        <button type="button" class="nav-btn" data-nav="transcribe" data-i18n="nav.transcribe">Ses Deşifre</button>
         <button type="button" class="nav-btn" data-nav="system" data-i18n="nav.system">Sistem</button>
         <button type="button" class="nav-btn" data-nav="guide" data-i18n="nav.guide">Kılavuz</button>
         <button type="button" class="nav-btn" data-nav="specs" data-i18n="nav.specs">Teknik &amp; Modeller</button>
@@ -134,26 +138,26 @@
           <div class="how-grid">
             <div class="how-visual" aria-hidden="true">
               <svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg">
-                <rect x="20" y="28" width="190" height="156" rx="12" fill="#F8F9FB" stroke="#111827" stroke-opacity="0.12" stroke-width="1.5"/>
-                <rect x="40" y="54" width="110" height="10" rx="5" fill="#111827" fill-opacity="0.16"/>
-                <rect x="40" y="76" width="142" height="8" rx="4" fill="#111827" fill-opacity="0.10"/>
-                <rect x="40" y="94" width="128" height="8" rx="4" fill="#111827" fill-opacity="0.10"/>
-                <rect x="40" y="112" width="136" height="8" rx="4" fill="#111827" fill-opacity="0.10"/>
-                <rect x="40" y="138" width="76" height="24" rx="6" fill="#FDECE8"/>
-                <rect x="52" y="147" width="52" height="6" rx="3" fill="#F05537"/>
+                <rect x="20" y="28" width="190" height="156" rx="12" fill="#FAF9F6" stroke="#18181B" stroke-opacity="0.12" stroke-width="1.5"/>
+                <rect x="40" y="54" width="110" height="10" rx="5" fill="#18181B" fill-opacity="0.16"/>
+                <rect x="40" y="76" width="142" height="8" rx="4" fill="#18181B" fill-opacity="0.10"/>
+                <rect x="40" y="94" width="128" height="8" rx="4" fill="#18181B" fill-opacity="0.10"/>
+                <rect x="40" y="112" width="136" height="8" rx="4" fill="#18181B" fill-opacity="0.10"/>
+                <rect x="40" y="138" width="76" height="24" rx="6" fill="#1E3A8A"/>
+                <rect x="52" y="147" width="52" height="6" rx="3" fill="#FFFFFF"/>
 
-                <rect x="160" y="56" width="180" height="132" rx="12" fill="#FFFFFF" stroke="#111827" stroke-opacity="0.12" stroke-width="1.5"/>
-                <rect x="184" y="102" width="6" height="20" rx="3" fill="#111827" fill-opacity="0.18"/>
-                <rect x="198" y="90" width="6" height="44" rx="3" fill="#F05537"/>
-                <rect x="212" y="96" width="6" height="32" rx="3" fill="#F05537"/>
-                <rect x="226" y="82" width="6" height="60" rx="3" fill="#F05537"/>
-                <rect x="240" y="98" width="6" height="28" rx="3" fill="#F05537"/>
-                <rect x="254" y="86" width="6" height="52" rx="3" fill="#111827" fill-opacity="0.18"/>
-                <rect x="268" y="96" width="6" height="32" rx="3" fill="#111827" fill-opacity="0.18"/>
-                <rect x="282" y="104" width="6" height="16" rx="3" fill="#111827" fill-opacity="0.18"/>
-                <rect x="296" y="94" width="6" height="36" rx="3" fill="#111827" fill-opacity="0.18"/>
-                <rect x="310" y="102" width="6" height="20" rx="3" fill="#111827" fill-opacity="0.18"/>
-                <circle cx="250" cy="158" r="16" fill="#F05537"/>
+                <rect x="160" y="56" width="180" height="132" rx="12" fill="#FFFFFF" stroke="#18181B" stroke-opacity="0.12" stroke-width="1.5"/>
+                <rect x="184" y="102" width="6" height="20" rx="3" fill="#18181B" fill-opacity="0.18"/>
+                <rect x="198" y="90" width="6" height="44" rx="3" fill="#F97316"/>
+                <rect x="212" y="96" width="6" height="32" rx="3" fill="#F97316"/>
+                <rect x="226" y="82" width="6" height="60" rx="3" fill="#EA580C"/>
+                <rect x="240" y="98" width="6" height="28" rx="3" fill="#F97316"/>
+                <rect x="254" y="86" width="6" height="52" rx="3" fill="#18181B" fill-opacity="0.18"/>
+                <rect x="268" y="96" width="6" height="32" rx="3" fill="#18181B" fill-opacity="0.18"/>
+                <rect x="282" y="104" width="6" height="16" rx="3" fill="#18181B" fill-opacity="0.18"/>
+                <rect x="296" y="94" width="6" height="36" rx="3" fill="#18181B" fill-opacity="0.18"/>
+                <rect x="310" y="102" width="6" height="20" rx="3" fill="#18181B" fill-opacity="0.18"/>
+                <circle cx="250" cy="158" r="16" fill="#1E3A8A"/>
                 <polygon points="246,151 246,165 258,158" fill="#FFFFFF"/>
               </svg>
             </div>
@@ -253,6 +257,21 @@
       <section class="page hidden" data-page="lab">
         <h2 class="page-title" data-i18n="nav.lab">Ses Klonlama</h2>
 
+        <div class="stepper" id="lab-stepper" aria-label="Workflow steps">
+          <div class="stepper-item active" data-step="1">
+            <span class="stepper-num">1</span>
+            <span data-i18n="workflow.step1">1. Sesini Ekle</span>
+          </div>
+          <div class="stepper-item" data-step="2">
+            <span class="stepper-num">2</span>
+            <span data-i18n="workflow.step2">2. Deşifre Et &amp; Onayla</span>
+          </div>
+          <div class="stepper-item" data-step="3">
+            <span class="stepper-num">3</span>
+            <span data-i18n="workflow.step3">3. Üret / İndir</span>
+          </div>
+        </div>
+
         <div class="card">
           <div class="card-header">
             <div class="segmented" id="lab-mode">
@@ -323,6 +342,27 @@
 
           <div id="lab-pending" class="list hidden"></div>
 
+          <div class="asr-panel hidden" id="lab-asr-panel">
+            <div class="field-row">
+              <div class="btn-row">
+                <strong data-i18n="workflow.step2">2. Deşifre Et &amp; Onayla</strong>
+                <span class="badge" id="lab-asr-model-badge">-</span>
+                <span class="badge hidden" id="lab-asr-status-badge"></span>
+              </div>
+              <button type="button" class="btn" id="lab-transcribe-btn" data-i18n="workflow.transcribe_btn">Deşifre Et</button>
+            </div>
+            <p class="muted" id="lab-asr-note" data-i18n="workflow.not_saved_note">Otomatik kayıt kapalı — yalnızca onayladığınızda profile aktarılır.</p>
+            <div class="segment-list hidden" id="lab-asr-segments"></div>
+            <div class="field">
+              <label for="lab-transcript" data-i18n="workflow.draft_label">Deşifre Metni (Ön-doldurma — düzenleyebilirsiniz)</label>
+              <textarea id="lab-transcript" data-i18n-placeholder="workflow.draft_placeholder" placeholder="Deşifre sonucu burada görünür. Kaydetmeden önce kontrol edip düzenleyebilirsiniz."></textarea>
+            </div>
+            <label class="confirm-row hidden" id="lab-confirm-wrap">
+              <input type="checkbox" id="lab-transcript-confirm">
+              <span data-i18n="workflow.confirm_label">Deşifre metnini kontrol ettim ve profile kaydedilmesini onaylıyorum</span>
+            </label>
+          </div>
+
           <div id="lab-progress" class="progress hidden">
             <div class="progress-bar"></div>
           </div>
@@ -330,6 +370,7 @@
           <div id="lab-result" class="notice hidden"></div>
 
           <div class="btn-row btn-end">
+            <button type="button" class="btn hidden" id="lab-go-studio-btn" data-i18n="workflow.go_studio_btn">3. Adım: Stüdyoda Üret</button>
             <button type="button" class="btn btn-primary" id="lab-submit-btn" data-i18n="lab.save">Kaydet</button>
           </div>
         </div>
@@ -418,6 +459,7 @@
               </div>
 
               <div class="btn-row btn-end">
+                <div class="pipeline-strip" id="studio-pipeline-strip"></div>
                 <button type="button" class="btn btn-primary" id="studio-generate-btn" data-i18n="studio.generate">Üret</button>
               </div>
             </div>
@@ -460,6 +502,176 @@
         </div>
       </section>
 
+      <!-- Page 2.5: Dedicated Audio Transcription (ASR / STT) -->
+      <section class="page hidden" data-page="transcribe">
+        <div class="page-header">
+          <h2 class="page-title" data-i18n="transcribe.title">Ses Deşifre</h2>
+          <p class="page-subtitle" data-i18n="transcribe.subtitle">ASR modelleri TTS'den bağımsız çalışır: .wav, .mp3 veya mikrofon kaydını yazılı metne çevirin ve isterseniz ses profiliyle eşleştirin ya da yeni profil olarak kaydedin.</p>
+        </div>
+
+        <div class="warning-box hidden" id="tr-disabled-notice" role="status">
+          <div class="field-row">
+            <span data-i18n="asr.disabled_notice">ASR modülü Ayarlar'dan kapalı. Kullanmak için Sistem → Kalite Boru Hattı bölümünden açın.</span>
+            <button type="button" class="btn" id="tr-open-settings-btn" data-i18n="nav.system">Sistem</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="stack">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title" data-i18n="transcribe.input_title">Ses Kaynağı (.wav, .mp3, Mikrofon)</h3>
+                <span class="badge" id="tr-active-asr-badge">-</span>
+              </div>
+
+              <div class="dropzone" id="tr-dropzone" tabindex="0" role="button">
+                <span data-i18n="transcribe.upload_label">Ses dosyası yükle</span>
+                <span class="muted" data-i18n="transcribe.upload_hint">WAV, MP3, M4A, OGG, FLAC, WEBM</span>
+                <input id="tr-file-input" type="file" accept=".wav,.mp3,.m4a,.ogg,.flac,.webm,audio/*" class="hidden">
+              </div>
+
+              <div class="btn-row">
+                <button type="button" class="btn" id="tr-record-btn" data-i18n="lab.record">Kayıt</button>
+                <span id="tr-record-timer" class="value-mono muted hidden">00:00</span>
+                <button type="button" class="btn hidden" id="tr-clear-file-btn" data-i18n="transcribe.clear_file">Temizle</button>
+              </div>
+
+              <div id="tr-file-info" class="notice hidden"></div>
+              <div id="tr-audio-player" class="hidden"></div>
+
+              <div class="field-grid">
+                <div class="field">
+                  <label for="tr-asr-model" data-i18n="transcribe.model_label">ASR Modeli</label>
+                  <div class="btn-row">
+                    <select id="tr-asr-model"></select>
+                    <button type="button" class="btn" id="tr-manage-asr-btn" data-i18n="transcribe.manage_models">Yönet</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label data-i18n="studio.language">Dil</label>
+                  <div class="segmented" id="tr-lang" role="group" aria-label="Language">
+                    <button type="button" data-tlang="auto" class="active" data-i18n="system.auto">Otomatik</button>
+                    <button type="button" data-tlang="tr">TR</button>
+                    <button type="button" data-tlang="en">EN</button>
+                    <button type="button" data-tlang="de">DE</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="tr-progress" class="progress hidden">
+                <div class="progress-bar"></div>
+              </div>
+
+              <div class="btn-row btn-end">
+                <button type="button" class="btn btn-primary" id="tr-run-btn" data-i18n="workflow.transcribe_btn">Deşifre Et</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title" data-i18n="asr.section_title">Deşifre (ASR) Modelleri</h3>
+              </div>
+              <p class="card-subtitle" data-i18n="asr.section_subtitle">≤ 6 GB VRAM'de ASR ve TTS aynı anda GPU'da tutulmaz. Çıktı otomatik kaydedilmez, önce onayınıza sunulur.</p>
+              <div class="tr-asr-mini-list" id="tr-asr-cards"></div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title" data-i18n="transcribe.output_title">Yazılı Metin Çıktısı</h3>
+                <span class="muted value-mono" id="tr-text-stats">0</span>
+              </div>
+
+              <div class="pipeline-strip hidden" id="tr-meta-strip"></div>
+
+              <div class="field">
+                <label for="tr-output-text" data-i18n="workflow.draft_label">Deşifre Metni (Ön-doldurma — düzenleyebilirsiniz)</label>
+                <textarea id="tr-output-text" class="tr-textarea" data-i18n-placeholder="transcribe.output_placeholder" placeholder="Ses dosyasını yükleyip Deşifre Et butonuna basın. Metin burada düzenlenebilir olarak görünür."></textarea>
+              </div>
+
+              <div class="btn-row">
+                <button type="button" class="btn" id="tr-copy-btn" data-i18n="studio.copy">Kopyala</button>
+                <button type="button" class="btn" id="tr-download-txt-btn" data-i18n="transcribe.download_txt">.txt İndir</button>
+                <button type="button" class="btn" id="tr-download-srt-btn" data-i18n="transcribe.download_srt">.srt İndir</button>
+                <button type="button" class="btn btn-primary" id="tr-send-studio-btn" data-i18n="transcribe.send_studio">Ses Üretimine Gönder</button>
+              </div>
+
+              <div class="field hidden" id="tr-segments-wrap">
+                <div class="field-row">
+                  <span class="label" data-i18n="transcribe.segments_title">Zaman Damgalı Parçalar</span>
+                  <span class="badge" id="tr-segments-status">-</span>
+                </div>
+                <div class="segment-list" id="tr-segments-list"></div>
+              </div>
+            </div>
+
+            <div class="card" id="tr-profile-card">
+              <div class="card-header">
+                <h3 class="card-title" data-i18n="transcribe.profile_title">Ses Profili (Varsa Eşleşme / Kaydet)</h3>
+              </div>
+
+              <div class="tr-match-box hidden" id="tr-matched-box">
+                <div class="field-row">
+                  <strong id="tr-matched-name">-</strong>
+                  <span class="badge-ok" id="tr-matched-sim">-</span>
+                </div>
+                <span class="muted" data-i18n="transcribe.matched_hint">Bu ses mevcut profilinizle eşleşti. İsterseniz doğrudan stüdyoda kullanabilir veya bu kayıtla profili güçlendirebilirsiniz.</span>
+                <div class="btn-row">
+                  <button type="button" class="btn" id="tr-matched-enhance-btn" data-i18n="transcribe.use_for_enhance">Bu Profili Geliştir</button>
+                  <button type="button" class="btn btn-primary" id="tr-matched-studio-btn" data-i18n="specs.use_in_studio">Stüdyoda Kullan</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="segmented" id="tr-prof-mode" role="group" aria-label="Profile mode">
+                  <button type="button" data-pmode="new" class="active" data-i18n="transcribe.mode_new_profile">Yeni Profil</button>
+                  <button type="button" data-pmode="enhance" data-i18n="transcribe.mode_existing_profile">Mevcut Profile Ekle</button>
+                </div>
+              </div>
+
+              <div class="field-grid" id="tr-prof-new-fields">
+                <div class="field">
+                  <label for="tr-prof-name" data-i18n="lab.name">Ad</label>
+                  <input id="tr-prof-name" type="text" data-i18n-placeholder="lab.name_model_placeholder" placeholder="omer">
+                </div>
+                <div class="field">
+                  <label for="tr-prof-gender" data-i18n="lab.gender">Cinsiyet</label>
+                  <select id="tr-prof-gender">
+                    <option value="male" data-i18n="lab.male">Erkek</option>
+                    <option value="female" data-i18n="lab.female">Kadın</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="tr-prof-lang" data-i18n="lab.language">Dil</label>
+                  <select id="tr-prof-lang">
+                    <option value="tr">TR</option>
+                    <option value="en">EN</option>
+                    <option value="de">DE</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field hidden" id="tr-prof-existing-fields">
+                <label for="tr-prof-select" data-i18n="lab.profile">Profil</label>
+                <select id="tr-prof-select"></select>
+              </div>
+
+              <label class="confirm-row" id="tr-prof-confirm-wrap">
+                <input type="checkbox" id="tr-prof-confirm">
+                <span data-i18n="workflow.confirm_label">Deşifre metnini kontrol ettim ve profile kaydedilmesini onaylıyorum</span>
+              </label>
+
+              <div id="tr-prof-result" class="notice hidden"></div>
+
+              <div class="btn-row btn-end">
+                <button type="button" class="btn btn-primary" id="tr-prof-save-btn" data-i18n="transcribe.save_profile_btn">Profili Kaydet</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- Page 3: System & Settings -->
       <section class="page hidden" data-page="system">
         <h2 class="page-title" data-i18n="nav.system">Sistem</h2>
@@ -475,10 +687,10 @@
             <div class="field">
               <label for="sys-device" data-i18n="system.device">Cihaz</label>
               <select id="sys-device">
-                <option value="auto" data-i18n="system.auto">Otomatik</option>
-                <option value="cuda">CUDA</option>
-                <option value="mps">MPS</option>
-                <option value="cpu">CPU</option>
+                <option value="auto" data-i18n="devices.auto">Otomatik (Önerilen)</option>
+                <option value="cuda" data-i18n="devices.cuda">NVIDIA GPU Hızlandırma</option>
+                <option value="mps" data-i18n="devices.mps">Apple Metal (Yalnızca macOS)</option>
+                <option value="cpu" data-i18n="devices.cpu">İşlemci (CPU)</option>
               </select>
             </div>
             <div class="field">
@@ -502,17 +714,43 @@
           </div>
         </div>
 
+        <div class="card" id="feature-flags-card">
+          <div class="card-header">
+            <h3 class="card-title" data-i18n="features.title">Kalite Boru Hattı &amp; Özellik Anahtarları</h3>
+            <span class="badge" id="feature-flags-summary">-</span>
+          </div>
+          <p class="card-subtitle" data-i18n="features.subtitle">Kapalı olan hiçbir katman çalışmaz ve bellek ayırmaz. Değişiklikler anında kaydedilir.</p>
+          <div class="toggle-list" id="feature-flags-list"></div>
+        </div>
+
         <div class="card">
           <div class="card-header">
-            <h3 class="card-title" data-i18n="system.hf_settings_title">Hugging Face &amp; Ortam Ayarları</h3>
+            <h3 class="card-title" data-i18n="system.hf_settings_title">Hugging Face Access Token &amp; Ortam Ayarları</h3>
             <span class="badge" id="sys-hf-token-status">-</span>
           </div>
-          <p class="card-subtitle" data-i18n="system.hf_settings_desc">settings.json içine kaydedilir ve sonraki açılışlarda otomatik hatırlanır.</p>
+          <p class="card-subtitle" data-i18n="system.hf_settings_desc">Hugging Face → Settings → Access Tokens (huggingface.co/settings/tokens) bölümünden 'Read' yetkili token oluşturup yapıştırın. settings.json içine kaydedilir ve yeniden başlatma gerekmeden anında kullanılır.</p>
           <div class="field-grid">
             <div class="field">
-              <label for="sys-hf-token" data-i18n="system.hf_token_label">Hugging Face Anahtarı (HF_TOKEN)</label>
-              <input id="sys-hf-token" type="password" autocomplete="off" data-i18n-placeholder="system.hf_token_placeholder" placeholder="hf_...">
+              <label for="sys-hf-token-label" data-i18n="system.hf_token_name_label">Token Adı (İsteğe bağlı)</label>
+              <input id="sys-hf-token-label" type="text" autocomplete="off" data-i18n-placeholder="system.hf_token_name_placeholder" placeholder="ör. Kişisel Read-Only">
             </div>
+            <div class="field">
+              <label for="sys-hf-token" data-i18n="system.hf_token_label">Hugging Face Access Token (Read-Only · HF_TOKEN)</label>
+              <div class="btn-row">
+                <input id="sys-hf-token" type="password" autocomplete="off" data-i18n-placeholder="system.hf_token_placeholder" placeholder="hf_... (Access Tokens'tan kopyalayın)">
+                <button type="button" class="btn" id="sys-hf-token-toggle" data-i18n="system.show">Göster</button>
+                <button type="button" class="btn btn-primary" id="sys-hf-token-add-btn" data-i18n="system.hf_token_add">Token Ekle</button>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-row">
+              <span class="label" data-i18n="system.hf_tokens_list_title">Kayıtlı Tokenler</span>
+              <span class="badge" id="sys-hf-tokens-count">0</span>
+            </div>
+            <div class="list" id="sys-hf-tokens-list"></div>
+          </div>
+          <div class="field-grid">
             <div class="field">
               <label for="sys-hf-cache" data-i18n="system.hf_cache_input_label">Model Önbellek Klasörü (HF_HUB_CACHE)</label>
               <input id="sys-hf-cache" type="text" data-i18n-placeholder="system.hf_cache_placeholder" placeholder="D:\hf_cache">
@@ -529,6 +767,18 @@
             <button type="button" class="btn btn-danger hidden" id="sys-hf-token-clear" data-i18n="system.hf_token_clear">Anahtarı Sil</button>
             <button type="button" class="btn btn-primary" id="sys-hf-save-btn" data-i18n="system.save">Kaydet</button>
           </div>
+          <details class="notice">
+            <summary class="specs-explainer-summary">
+              <strong data-i18n="system.hf_help_title">Access Token nasıl alınır? (Adım adım Read-Only rehberi)</strong>
+              <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener noreferrer" class="btn" data-i18n="system.hf_help_link">Token Sayfasını Aç</a>
+            </summary>
+            <ol class="specs-glossary-list">
+              <li data-i18n="system.hf_help_s1">huggingface.co hesabınıza giriş yapın ve Settings → Access Tokens sayfasını açın.</li>
+              <li data-i18n="system.hf_help_s2">"+ Create new token" butonuna basın; üstten "Read" sekmesini veya Fine-grained altında Presets → "Read-Only" seçeneğini seçin (Write / Full Access gerekmez).</li>
+              <li data-i18n="system.hf_help_s3">Token'a bir ad verip (ör. ehvoice-read) oluşturun ve yalnızca bir kez gösterilen hf_... anahtarını kopyalayın.</li>
+              <li data-i18n="system.hf_help_s4">Yukarıdaki kutuya yapıştırın (Göster/Gizle ile kontrol edebilirsiniz) ve Kaydet'e basın. Yalnızca yerel settings.json içine kaydedilir, yeniden başlatma gerekmez.</li>
+            </ol>
+          </details>
         </div>
 
         <div class="card">
@@ -654,6 +904,16 @@
       <div class="model-grid" id="model-cards"></div>
       <p class="muted" data-i18n="models.score_legend">Rakam Okuma: 1, 2, 3 gibi sayıların doğru dilde okunması · Telaffuz: kelime doğruluğu · Doğallık: tonlama ve akıcılık.</p>
 
+      <div class="card" id="asr-models-section">
+        <div class="card-header">
+          <h3 class="card-title" data-i18n="asr.section_title">Deşifre (ASR) Modelleri</h3>
+          <span class="badge" id="asr-section-badge">-</span>
+        </div>
+        <p class="card-subtitle" data-i18n="asr.section_subtitle">≤ 6 GB VRAM'de ASR ve TTS aynı anda GPU'da tutulmaz. Çıktı otomatik kaydedilmez, önce onayınıza sunulur.</p>
+        <div class="notice hidden" id="asr-disabled-notice" data-i18n="asr.disabled_notice">ASR modülü Ayarlar'dan kapalı.</div>
+        <div class="model-grid" id="asr-model-cards"></div>
+      </div>
+
       <div class="download-panel hidden" id="download-panel">
         <div class="card-header">
           <h3 class="card-title" id="dl-model-title">-</h3>
@@ -694,8 +954,11 @@
       </div>
 
       <div class="warning-box" id="modal-env-note">
-        <p data-i18n="warnings.windows_symlink">Windows'ta symlink uyarısı kopyalama moduna düşüldüğünü gösterir (diskte fazladan yer tutar). Kapatmak için HF_HUB_DISABLE_SYMLINKS_WARNING=1 ekleyin.</p>
-        <p data-i18n="warnings.hf_token_missing">İndirme koparsa veya rate limit yersen ortam değişkeni olarak HF_TOKEN tanımlayın.</p>
+        <p data-i18n="warnings.windows_symlink">Windows symlink uyarısını kapatmak için: Sistem → Hugging Face &amp; Ortam Ayarları → Windows Symlink Uyarısını Gizle seçeneğini Açık yapıp Kaydet'e basın.</p>
+        <p data-i18n="warnings.hf_token_missing">İndirme koparsa veya rate limit yersen: huggingface.co/settings/tokens adresinden Read token alıp Sistem → Hugging Face &amp; Ortam Ayarları bölümüne yapıştırın ve Kaydet'e basın.</p>
+        <div class="btn-row btn-end">
+          <button type="button" class="btn" id="modal-open-settings-btn" data-i18n="warnings.open_settings">Ayarlara Git</button>
+        </div>
       </div>
 
       <div class="btn-row btn-end">

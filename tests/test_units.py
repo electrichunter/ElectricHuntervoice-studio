@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from backend import audio, benchmark, config, engine, hardware, models, pauses, presets, storage, textnorm, voices
+from backend import audio, benchmark, config, engine, hardware, models, pauses, postprocess, presets, storage, textnorm, voices
 from tests import fixtures
 
 
@@ -260,6 +260,127 @@ def test_hub_kernels_env_guard() -> None:
             os.environ["USE_HUB_KERNELS"] = old_val
 
 
+def test_feature_flags_and_asr_catalog() -> None:
+    defaults = config.get_feature_flags(config.DEFAULT_SETTINGS)
+    assert len(defaults) == 8, defaults
+    assert defaults["feature_asr_enabled"] is True
+    assert defaults["feature_pre_denoise"] is True
+    assert defaults["feature_pre_vad_chunk"] is True
+    assert defaults["feature_pre_loudness_norm"] is True
+    assert defaults["feature_asr_alignment"] is True
+    assert defaults["feature_text_norm"] is True
+    assert defaults["feature_post_dsp"] is True
+    assert defaults["feature_post_neural_enhance"] is False
+
+    res = models.list_models(
+        {"cuda": True, "mps": False, "vram_total_gb": 4.0},
+        dict(config.DEFAULT_SETTINGS),
+    )
+    asr_ms = res["asr_models"]
+    assert len(asr_ms) == 3, asr_ms
+    ids = {m["id"] for m in asr_ms}
+    assert ids == {"crisper_whisper_2", "faster_whisper_small", "parakeet_tdt_v3"}, ids
+    for m in asr_ms:
+        for k in ("speed_tier", "accuracy_tier", "vram_req", "usage_key", "status", "memory_label_key"):
+            assert m.get(k), (m["id"], k)
+
+
+def test_textnorm_multilang_and_split() -> None:
+    tr = textnorm.normalize("1500 TL tutarındaki 2026 siparişi, vb. tüm işlemler.", language="tr")
+    assert "bin beş yüz Türk lirası" in tr, tr
+    assert "iki bin yirmi altı" in tr, tr
+    assert "ve benzeri" in tr, tr
+
+    en = textnorm.normalize("$1500 in 2026, etc. ready.", language="en")
+    assert "one thousand five hundred dollars" in en, en
+    assert "two thousand twenty six" in en, en
+    assert "et cetera" in en, en
+
+    de = textnorm.normalize("1500 € im Jahr 2026, z.B. bereit.", language="de")
+    assert "eintausendfünfhundert Euro" in de, de
+    assert "zweitausendsechsundzwanzig" in de, de
+    assert "zum Beispiel" in de, de
+
+    long_txt = " ".join(["Bu uzun bir test cümlesidir ve nefes yerlerinden bölünmelidir."] * 10)
+    parts = textnorm.split_sentences(long_txt, max_chars=200)
+    assert len(parts) >= 2 and all(len(p) <= 200 for p in parts), parts
+
+
+def test_pre_pipeline_toggles_and_post_dsp() -> None:
+    import numpy as np
+
+    tmp = Path(tempfile.mkdtemp(prefix="ss_pipe_"))
+    try:
+        clean_p = fixtures.make_clean(tmp / "clean.wav", duration=6.0)
+        # All pre-processing active
+        wav_on, q_on = audio.preprocess(clean_p, flags={
+            "feature_pre_denoise": True,
+            "feature_pre_vad_chunk": True,
+            "feature_pre_loudness_norm": True,
+        })
+        assert q_on["pipeline"]["loudness_norm"]["status"] == "active", q_on["pipeline"]
+        assert -25.0 <= q_on["pipeline"]["loudness_norm"]["lufs_after"] <= -15.0, q_on["pipeline"]
+
+        # All pre-processing disabled
+        _wav_off, q_off = audio.preprocess(clean_p, flags={
+            "feature_pre_denoise": False,
+            "feature_pre_vad_chunk": False,
+            "feature_pre_loudness_norm": False,
+        })
+        assert q_off["pipeline"]["denoise"]["status"] == "disabled", q_off["pipeline"]
+        assert q_off["pipeline"]["vad_chunk"]["status"] == "disabled", q_off["pipeline"]
+        assert q_off["pipeline"]["loudness_norm"]["status"] == "disabled", q_off["pipeline"]
+
+        # Post-DSP active vs disabled
+        sr = 24000
+        t = np.arange(sr, dtype=np.float32) / float(sr)
+        sig = (0.25 * np.sin(2.0 * np.pi * 220.0 * t)).astype(np.float32)
+        out_dsp, rep_on = postprocess.process_speech_chunk(sig, sr, {"feature_post_dsp": True, "feature_post_neural_enhance": False})
+        assert rep_on["post_dsp"]["status"] == "active" and rep_on["post_neural_enhance"]["status"] == "disabled"
+        assert out_dsp.shape == sig.shape and np.max(np.abs(out_dsp)) <= 0.99
+
+        out_raw, rep_off = postprocess.process_speech_chunk(sig, sr, {"feature_post_dsp": False, "feature_post_neural_enhance": False})
+        assert rep_off["post_dsp"]["status"] == "disabled"
+        assert np.allclose(out_raw, sig)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_voice_profile_matching() -> None:
+    import numpy as np
+    import soundfile as sf
+
+    old_profiles = config.PROFILES_DIR
+    tmp = Path(tempfile.mkdtemp(prefix="ss_match_"))
+    try:
+        p1 = fixtures.make_clean(tmp / "speaker1.wav", duration=4.0)
+        wav1, sr1 = sf.read(str(p1), dtype="float32")
+        fp1 = voices._audio_fingerprint(wav1, sr1)
+        assert fp1 is not None and fp1.shape == (64,)
+        assert abs(float(np.linalg.norm(fp1)) - 1.0) < 1e-4
+
+        # Silent audio produces no fingerprint
+        assert voices._audio_fingerprint(np.zeros(24000, dtype=np.float32), 24000) is None
+
+        # Match against a temporary voice profile with reference.wav
+        fake_prof = tmp / "profiles" / "match_test_v1.0"
+        fake_prof.mkdir(parents=True, exist_ok=True)
+        sf.write(str(fake_prof / "reference.wav"), wav1, sr1, subtype="PCM_16")
+        (fake_prof / "config.json").write_text(
+            '{"id":"match_test_v1.0","name":"Match Test","gender":"male","language":"tr","internal_anchor_speaker":"ahmet"}',
+            encoding="utf-8",
+        )
+        voices.PROFILES_DIR = tmp / "profiles"
+        config.PROFILES_DIR = tmp / "profiles"
+        m = voices.match_voice_profile(wav1, sr1, min_similarity=0.8)
+        assert m is not None and m["id"] == "match_test_v1.0" and m["similarity_pct"] >= 95, m
+        assert "internal_anchor_speaker" not in m and "ahmet" not in str(m).lower()
+    finally:
+        voices.PROFILES_DIR = old_profiles
+        config.PROFILES_DIR = old_profiles
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main() -> int:
     tests = [
         test_pauses_parse,
@@ -272,6 +393,10 @@ def main() -> int:
         test_anchor_map_and_base_guard,
         test_textnorm_and_silence_guard,
         test_hub_kernels_env_guard,
+        test_feature_flags_and_asr_catalog,
+        test_textnorm_multilang_and_split,
+        test_pre_pipeline_toggles_and_post_dsp,
+        test_voice_profile_matching,
     ]
     failed = 0
     for fn in tests:

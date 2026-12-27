@@ -45,6 +45,8 @@ def run_tests() -> None:
             assert "home-models-list" not in html
             assert "bm-run-btn" not in html
             assert 'data-gtab="keys"' in guide_sec
+            assert 'data-nav="transcribe"' in html
+            assert 'data-page="transcribe"' in html
             assert "Ömer Faruk Uysal" not in lab_sec
             assert "ouysal155@gmail.com" not in lab_sec
 
@@ -386,6 +388,24 @@ def run_tests() -> None:
                 # Clear back
                 r = client.put("/api/settings", json={"hf_token": "", "hf_hub_cache": "", "disable_symlinks_warning": False})
                 assert r.status_code == 200
+
+                # Multi-token CRUD (list, switch active, delete, zero secret leak)
+                t1 = client.post("/api/settings/hf-tokens", json={"label": "Personal", "token": "hf_secret_alpha_1111"})
+                assert t1.status_code == 201 and "hf_secret_alpha_1111" not in t1.text
+                t2 = client.post("/api/settings/hf-tokens", json={"label": "Work", "token": "hf_secret_beta_2222"})
+                assert t2.status_code == 201 and "hf_secret_beta_2222" not in t2.text
+                s_toks = client.get("/api/settings").json()["hf_tokens"]
+                assert len(s_toks) == 2 and s_toks[1]["active"] is True
+                assert os.environ.get("HF_TOKEN") == "hf_secret_beta_2222"
+
+                act1 = client.post(f"/api/settings/hf-tokens/{s_toks[0]['id']}/activate")
+                assert act1.status_code == 200 and os.environ.get("HF_TOKEN") == "hf_secret_alpha_1111"
+
+                d1 = client.delete(f"/api/settings/hf-tokens/{s_toks[0]['id']}")
+                assert d1.status_code == 200 and len(d1.json()["hf_tokens"]) == 1
+                assert os.environ.get("HF_TOKEN") == "hf_secret_beta_2222"
+                d2 = client.delete(f"/api/settings/hf-tokens/{s_toks[1]['id']}")
+                assert d2.status_code == 200 and len(d2.json()["hf_tokens"]) == 0
             finally:
                 for k, v in (
                     ("HF_TOKEN", old_tok),
@@ -482,6 +502,119 @@ def run_tests() -> None:
             r = client.delete(f"/api/voices/{vid}")
             assert r.status_code == 200
             assert not (config.PROFILES_DIR / vid).exists()
+
+            # 3 ASR Models & dedicated ASR endpoints
+            mr = client.get("/api/models").json()
+            assert len(mr["asr_models"]) == 3, mr["asr_models"]
+            ar = client.get("/api/asr/models")
+            assert ar.status_code == 200, ar.text
+            am_data = ar.json()
+            assert am_data["enabled"] is True
+            assert {m["id"] for m in am_data["models"]} == {
+                "crisper_whisper_2",
+                "faster_whisper_small",
+                "parakeet_tdt_v3",
+            }
+
+            # ASR download endpoint + SSE stream using isolated temporary HF_HUB_CACHE (offline-safe, never touches real cache)
+            prev_tts = client.get("/api/models").json()["active_model_id"]
+            fake_asr_cache = Path(tempfile.mkdtemp(prefix="ss_asrcache_"))
+            old_asr_hf = os.environ.get("HF_HUB_CACHE")
+            try:
+                fw_snap = fake_asr_cache / "models--Systran--faster-whisper-small" / "snapshots" / "rev1"
+                fw_snap.mkdir(parents=True, exist_ok=True)
+                (fw_snap / "model.bin").write_bytes(b"0" * (55 * 1024 * 1024))
+                refs_dir = fake_asr_cache / "models--Systran--faster-whisper-small" / "refs"
+                refs_dir.mkdir(parents=True, exist_ok=True)
+                (refs_dir / "main").write_text("rev1", encoding="utf-8")
+                os.environ["HF_HUB_CACHE"] = str(fake_asr_cache)
+
+                asr_dl = client.post("/api/asr/download", json={"model_id": "faster_whisper_small"})
+                assert asr_dl.status_code == 202, asr_dl.text
+                deadline = time.time() + 10.0
+                cur_asr_dl = {}
+                while time.time() < deadline:
+                    cur_asr_dl = client.get("/api/asr/models").json()["download"]
+                    if cur_asr_dl["state"] == "done":
+                        break
+                    time.sleep(0.05)
+                assert cur_asr_dl["state"] == "done" and cur_asr_dl["category"] == "asr", cur_asr_dl
+                assert client.get("/api/models").json()["active_model_id"] == prev_tts
+                asr_sel = client.post("/api/asr/select", json={"model_id": "faster_whisper_small"})
+                assert asr_sel.status_code == 200 and asr_sel.json()["asr_model_id"] == "faster_whisper_small"
+            finally:
+                if old_asr_hf is None:
+                    os.environ.pop("HF_HUB_CACHE", None)
+                else:
+                    os.environ["HF_HUB_CACHE"] = old_asr_hf
+                shutil.rmtree(fake_asr_cache, ignore_errors=True)
+
+            # POST /api/settings toggles persist & disabled ASR returns 403 without running
+            sr_off = client.post("/api/settings", json={"feature_asr_enabled": False, "feature_post_dsp": False, "feature_text_norm": False})
+            assert sr_off.status_code == 200, sr_off.text
+            assert sr_off.json()["feature_asr_enabled"] is False
+            assert client.get("/api/settings").json()["feature_post_dsp"] is False
+            with clean1.open("rb") as af:
+                tr_off = client.post("/api/asr/transcribe", files=[("file", ("clean1.wav", af, "audio/wav"))])
+            assert tr_off.status_code == 403 and tr_off.json()["detail"]["code"] == "feature_disabled", tr_off.text
+
+            # Disabled text_norm & post_dsp reported in /api/generate
+            gr_off = client.post("/api/generate", json={"text": "1500 TL test.", "voice_id": "preset:ahmet", "language": "tr"})
+            assert gr_off.status_code == 200, gr_off.text
+            assert gr_off.json()["pipeline"]["text_norm"]["status"] == "disabled"
+            assert gr_off.json()["pipeline"]["post_dsp"]["status"] == "disabled"
+
+            # Re-enable toggles and verify ASR transcribe returns draft (never auto-saves) + confirmation gate
+            sr_on = client.post("/api/settings", json={"feature_asr_enabled": True, "feature_post_dsp": True, "feature_text_norm": True, "feature_asr_alignment": True})
+            assert sr_on.status_code == 200
+            before_voices = len(client.get("/api/voices").json())
+            with clean1.open("rb") as af:
+                tr_on = client.post("/api/asr/transcribe", data={"language": "tr"}, files=[("file", ("clean1.wav", af, "audio/wav"))])
+            assert tr_on.status_code == 200, tr_on.text
+            td = tr_on.json()
+            assert td["saved_to_profile"] is False and td["requires_confirmation"] is True
+            assert td["text"] and len(td["segments"]) >= 1
+            assert len(client.get("/api/voices").json()) == before_voices
+
+            # Explicit unconfirmed transcript rejected when alignment gate is enabled
+            with clean1.open("rb") as vf:
+                vr_reject = client.post(
+                    "/api/voices",
+                    data={"name": "unconfirmed", "language": "tr", "gender": "male", "transcript_confirmed": "false"},
+                    files=[("files", ("clean1.wav", vf, "audio/wav"))],
+                )
+            assert vr_reject.status_code == 400 and vr_reject.json()["detail"]["code"] == "transcript_confirmation_required", vr_reject.text
+
+            # Confirmed transcript succeeds and active pipeline reported on generate
+            with clean1.open("rb") as vf:
+                vr_ok = client.post(
+                    "/api/voices",
+                    data={"name": "confirmed_user", "language": "tr", "gender": "male", "ref_text": td["text"], "transcript_confirmed": "true"},
+                    files=[("files", ("clean1.wav", vf, "audio/wav"))],
+                )
+            assert vr_ok.status_code == 201, vr_ok.text
+            cvid = vr_ok.json()["id"]
+            # Transcribe with language=auto should match the created profile without leaking internal_* fields
+            with clean1.open("rb") as af:
+                tr_match = client.post(
+                    "/api/asr/transcribe",
+                    data={"language": "auto"},
+                    files=[("file", ("clean1.wav", af, "audio/wav"))],
+                )
+            assert tr_match.status_code == 200, tr_match.text
+            tm = tr_match.json()
+            assert tm["saved_to_profile"] is False and tm["duration"] > 0
+            assert tm["matched_profile"] is not None and tm["matched_profile"]["id"] == cvid, tm
+            assert "internal_anchor_speaker" not in tr_match.text
+            assert "ahmet" not in json.dumps(tm["matched_profile"]).lower()
+            gr_on = client.post("/api/generate", json={"text": "1500 TL 2026 vb. test. [bekle: 0.5s] Son.", "voice_id": cvid, "language": "tr"})
+            assert gr_on.status_code == 200, gr_on.text
+            gp = gr_on.json()["pipeline"]
+            assert gp["text_norm"]["status"] == "active"
+            assert gp["post_dsp"]["status"] == "active"
+            assert gp["post_neural_enhance"]["status"] == "disabled"
+            client.delete(f"/api/voices/{cvid}")
+            client.delete("/api/outputs")
 
         print("[PASS] test_api (all assertions passed)")
     finally:

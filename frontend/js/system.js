@@ -14,7 +14,7 @@ function kvRow(key, value) {
   return row;
 }
 
-export function initSystem({ onToast, onOpenModels, onEnvChanged }) {
+export function initSystem({ onToast, onOpenModels, onEnvChanged, onFeaturesChanged }) {
   const hwList = document.getElementById("system-hw-list");
   const modelList = document.getElementById("system-model-list");
   const scoreTableWrap = document.getElementById("system-score-table");
@@ -25,14 +25,193 @@ export function initSystem({ onToast, onOpenModels, onEnvChanged }) {
   const saveBtn = document.getElementById("sys-save-btn");
   const cacheBtn = document.getElementById("sys-cache-btn");
   const modelBtn = document.getElementById("sys-model-btn");
+  const hfTokenLabelInput = document.getElementById("sys-hf-token-label");
   const hfTokenInput = document.getElementById("sys-hf-token");
+  const hfTokenToggleBtn = document.getElementById("sys-hf-token-toggle");
+  const hfTokenAddBtn = document.getElementById("sys-hf-token-add-btn");
+  const hfTokensListEl = document.getElementById("sys-hf-tokens-list");
+  const hfTokensCountEl = document.getElementById("sys-hf-tokens-count");
   const hfTokenStatus = document.getElementById("sys-hf-token-status");
   const hfTokenClearBtn = document.getElementById("sys-hf-token-clear");
   const hfCacheInput = document.getElementById("sys-hf-cache");
   const symlinkWarnSel = document.getElementById("sys-symlink-warn");
   const hfSaveBtn = document.getElementById("sys-hf-save-btn");
+  const flagsListEl = document.getElementById("feature-flags-list");
+  const flagsSummaryEl = document.getElementById("feature-flags-summary");
+
+  const FEATURE_KEYS = [
+    "feature_asr_enabled",
+    "feature_pre_denoise",
+    "feature_pre_vad_chunk",
+    "feature_pre_loudness_norm",
+    "feature_asr_alignment",
+    "feature_text_norm",
+    "feature_post_dsp",
+    "feature_post_neural_enhance",
+  ];
 
   let lastData = null;
+
+  function renderFeatureFlags(settings) {
+    if (!flagsListEl) return;
+    flagsListEl.innerHTML = "";
+    const cur = settings || {};
+    let activeCount = 0;
+
+    for (const key of FEATURE_KEYS) {
+      const isOn = key === "feature_post_neural_enhance" ? Boolean(cur[key]) : (cur[key] !== false);
+      if (isOn) activeCount++;
+
+      const row = document.createElement("div");
+      row.className = "toggle-row";
+
+      const meta = document.createElement("div");
+      meta.className = "toggle-meta";
+      const title = document.createElement("span");
+      title.className = "toggle-title";
+      title.textContent = t(`features.labels.${key}`);
+      const desc = document.createElement("span");
+      desc.className = "toggle-desc";
+      desc.textContent = t(`features.descs.${key}`);
+      meta.append(title, desc);
+
+      const controls = document.createElement("div");
+      controls.className = "toggle-controls";
+      const stateBadge = document.createElement("span");
+      stateBadge.className = isOn ? "badge-ok" : "badge";
+      stateBadge.textContent = isOn ? t("features.on") : t("features.off");
+
+      const sw = document.createElement("label");
+      sw.className = "toggle-switch";
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.checked = isOn;
+      input.dataset.flagKey = key;
+      input.setAttribute("aria-label", t(`features.labels.${key}`));
+      const slider = document.createElement("span");
+      slider.className = "toggle-slider";
+      sw.append(input, slider);
+
+      input.addEventListener("change", async () => {
+        const nextVal = Boolean(input.checked);
+        input.disabled = true;
+        try {
+          const payload = {};
+          payload[key] = nextVal;
+          const saved = await api("POST", "/api/settings", payload);
+          if (lastData) {
+            lastData.settings = saved;
+            lastData.feature_flags = Object.fromEntries(
+              FEATURE_KEYS.map((k) => [k, Boolean(saved[k])])
+            );
+          }
+          renderFeatureFlags(saved);
+          onToast(t("system.saved"), "ok");
+          if (onFeaturesChanged) onFeaturesChanged(saved);
+        } catch (err) {
+          input.checked = !nextVal;
+          onToast(t(`errors.${err.code || "invalid_setting"}`), "error");
+        } finally {
+          input.disabled = false;
+        }
+      });
+
+      controls.append(stateBadge, sw);
+      row.append(meta, controls);
+      flagsListEl.appendChild(row);
+    }
+
+    if (flagsSummaryEl) {
+      flagsSummaryEl.textContent = t("features.summary", {
+        active: activeCount,
+        total: FEATURE_KEYS.length,
+      });
+    }
+  }
+
+  function renderHfTokens(settings) {
+    if (!hfTokensListEl) return;
+    const tokens = (settings && Array.isArray(settings.hf_tokens)) ? settings.hf_tokens : [];
+    if (hfTokensCountEl) hfTokensCountEl.textContent = String(tokens.length);
+    hfTokensListEl.innerHTML = "";
+
+    if (!tokens.length) {
+      const empty = document.createElement("div");
+      empty.className = "muted";
+      empty.textContent = t("system.hf_tokens_empty");
+      hfTokensListEl.appendChild(empty);
+      return;
+    }
+
+    for (const item of tokens) {
+      const row = document.createElement("div");
+      row.className = "list-item";
+
+      const meta = document.createElement("div");
+      meta.className = "list-meta";
+      const title = document.createElement("div");
+      title.className = "list-title";
+      title.textContent = item.label || "Token";
+      const sub = document.createElement("div");
+      sub.className = "list-sub";
+      const masked = document.createElement("span");
+      masked.className = "value-mono";
+      masked.textContent = item.masked || "••••";
+      sub.appendChild(masked);
+      if (item.active) {
+        const ab = document.createElement("span");
+        ab.className = "badge-ok";
+        ab.textContent = t("features.on");
+        sub.appendChild(ab);
+      }
+      meta.append(title, sub);
+
+      const actions = document.createElement("div");
+      actions.className = "btn-row";
+      if (!item.active) {
+        const useBtn = document.createElement("button");
+        useBtn.type = "button";
+        useBtn.className = "btn";
+        useBtn.textContent = t("system.hf_token_activate");
+        useBtn.addEventListener("click", async () => {
+          useBtn.disabled = true;
+          try {
+            await api("POST", `/api/settings/hf-tokens/${encodeURIComponent(item.id)}/activate`);
+            onToast(t("system.saved"), "ok");
+            await refresh();
+            if (onEnvChanged) onEnvChanged();
+          } catch (err) {
+            onToast(t(`errors.${err.code || "invalid_setting"}`), "error");
+          } finally {
+            useBtn.disabled = false;
+          }
+        });
+        actions.appendChild(useBtn);
+      }
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn btn-danger";
+      delBtn.textContent = t("studio.delete");
+      delBtn.addEventListener("click", async () => {
+        delBtn.disabled = true;
+        try {
+          await api("DELETE", `/api/settings/hf-tokens/${encodeURIComponent(item.id)}`);
+          onToast(t("system.saved"), "ok");
+          await refresh();
+          if (onEnvChanged) onEnvChanged();
+        } catch (err) {
+          onToast(t(`errors.${err.code || "invalid_setting"}`), "error");
+        } finally {
+          delBtn.disabled = false;
+        }
+      });
+      actions.appendChild(delBtn);
+
+      row.append(meta, actions);
+      hfTokensListEl.appendChild(row);
+    }
+  }
 
   function renderScores(catalogScores) {
     if (!scoreTableWrap) return;
@@ -129,6 +308,7 @@ export function initSystem({ onToast, onOpenModels, onEnvChanged }) {
     }
 
     renderScores(data.catalog_scores);
+    renderFeatureFlags(settings);
 
     const cudaOpt = devSelect.querySelector('option[value="cuda"]');
     const mpsOpt = devSelect.querySelector('option[value="mps"]');
@@ -149,6 +329,7 @@ export function initSystem({ onToast, onOpenModels, onEnvChanged }) {
     if (hfTokenClearBtn) {
       hfTokenClearBtn.classList.toggle("hidden", !settings.hf_token_set);
     }
+    renderHfTokens(settings);
 
     sizeList.innerHTML = "";
     sizeList.append(
@@ -197,18 +378,58 @@ export function initSystem({ onToast, onOpenModels, onEnvChanged }) {
     }
   });
 
+  if (hfTokenToggleBtn && hfTokenInput) {
+    hfTokenToggleBtn.addEventListener("click", () => {
+      const showing = hfTokenInput.type === "text";
+      hfTokenInput.type = showing ? "password" : "text";
+      hfTokenToggleBtn.textContent = showing ? t("system.show") : t("system.hide");
+    });
+  }
+
+  async function addCurrentToken() {
+    const tok = (hfTokenInput && hfTokenInput.value.trim()) || "";
+    const lbl = (hfTokenLabelInput && hfTokenLabelInput.value.trim()) || "";
+    if (!tok) {
+      onToast(t("errors.invalid_setting"), "error");
+      return false;
+    }
+    await api("POST", "/api/settings/hf-tokens", { token: tok, label: lbl || undefined });
+    if (hfTokenInput) hfTokenInput.value = "";
+    if (hfTokenLabelInput) hfTokenLabelInput.value = "";
+    return true;
+  }
+
+  if (hfTokenAddBtn) {
+    hfTokenAddBtn.addEventListener("click", async () => {
+      hfTokenAddBtn.disabled = true;
+      try {
+        const added = await addCurrentToken();
+        if (added) {
+          onToast(t("system.saved"), "ok");
+          await refresh();
+          if (onEnvChanged) onEnvChanged();
+        }
+      } catch (err) {
+        onToast(t(`errors.${err.code || "invalid_setting"}`), "error");
+      } finally {
+        hfTokenAddBtn.disabled = false;
+      }
+    });
+  }
+
   if (hfSaveBtn) {
     hfSaveBtn.addEventListener("click", async () => {
       hfSaveBtn.disabled = true;
       try {
+        const tok = (hfTokenInput && hfTokenInput.value.trim()) || "";
+        if (tok) {
+          await addCurrentToken();
+        }
         const payload = {
           hf_hub_cache: (hfCacheInput && hfCacheInput.value.trim()) || "",
           disable_symlinks_warning: Boolean(symlinkWarnSel && symlinkWarnSel.value === "1"),
         };
-        const tok = (hfTokenInput && hfTokenInput.value.trim()) || "";
-        if (tok) payload.hf_token = tok;
         await api("PUT", "/api/settings", payload);
-        if (hfTokenInput) hfTokenInput.value = "";
         onToast(t("system.saved"), "ok");
         await refresh();
         if (onEnvChanged) onEnvChanged();
@@ -224,8 +445,9 @@ export function initSystem({ onToast, onOpenModels, onEnvChanged }) {
     hfTokenClearBtn.addEventListener("click", async () => {
       hfTokenClearBtn.disabled = true;
       try {
-        await api("PUT", "/api/settings", { hf_token: "" });
+        await api("PUT", "/api/settings", { hf_token: "", hf_tokens: [], active_hf_token_id: "" });
         if (hfTokenInput) hfTokenInput.value = "";
+        if (hfTokenLabelInput) hfTokenLabelInput.value = "";
         onToast(t("system.saved"), "ok");
         await refresh();
         if (onEnvChanged) onEnvChanged();
@@ -242,6 +464,9 @@ export function initSystem({ onToast, onOpenModels, onEnvChanged }) {
   }
 
   function refreshLabels() {
+    if (hfTokenToggleBtn && hfTokenInput) {
+      hfTokenToggleBtn.textContent = hfTokenInput.type === "text" ? t("system.hide") : t("system.show");
+    }
     if (lastData) render(lastData);
   }
 

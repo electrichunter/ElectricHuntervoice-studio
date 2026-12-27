@@ -1,6 +1,7 @@
 {
   "app": {
-    "title": "Voice Studio"
+    "title": "EHvoice",
+    "beta": "BETA"
   },
   "welcome": {
     "title": "Voice Cloning & TTS Studio",
@@ -74,6 +75,7 @@
     "home": "Home",
     "lab": "Voice Lab",
     "studio": "TTS Studio",
+    "transcribe": "Transcription",
     "system": "System",
     "guide": "Guide",
     "specs": "Specs & Models"
@@ -146,7 +148,8 @@
       "weak": "Lite",
       "mid1": "Mid 1",
       "mid2": "Mid 2",
-      "advanced": "Pro"
+      "advanced": "Pro",
+      "asr": "ASR"
     },
     "status": {
       "not_downloaded": "Not downloaded",
@@ -180,9 +183,10 @@
     "env_banner_title": "System / Download Notices",
     "runtime_banner_title": "Model Runtime Notice",
     "open_guide": "How to Fix?",
+    "open_settings": "Open Settings",
     "runtime_missing_detail": "{model} is downloaded, but requires an extra Python package to run: {cmd} — Or switch to OmniVoice (pre-installed) to generate right away.",
-    "windows_symlink": "On Windows, symlink warnings mean copy mode is used (extra disk space). To silence: Start → 'Environment Variables' → User variables → New → Name: HF_HUB_DISABLE_SYMLINKS_WARNING, Value: 1 (then restart the app).",
-    "hf_token_missing": "If downloads stall or hit rate limits: create a Read token at huggingface.co/settings/tokens → Start → 'Environment Variables' → User variables → New → Name: HF_TOKEN, Value: hf_... (then restart the app)."
+    "windows_symlink": "To hide the Windows symlink warning, go to System → Hugging Face & Environment Settings → set Hide Windows Symlink Warning to On and click Save (no restart needed).",
+    "hf_token_missing": "If downloads stall or hit rate limits: create a Read token at huggingface.co/settings/tokens → paste it in System → Hugging Face & Environment Settings → click Save (stored in settings.json, no restart needed)."
   },
   "lab": {
     "mode_new": "New",
@@ -225,7 +229,8 @@
     "saved": "Profile saved",
     "updated": "Profile updated",
     "confirm_delete": "Delete?",
-    "sec": "s"
+    "sec": "s",
+    "min": "min"
   },
   "studio": {
     "presets_title": "Built-in Voices",
@@ -295,10 +300,24 @@
     "hf_cache_path": "HF Cache path",
     "hf_cache_size": "HF Cache size",
     "scores_title": "Model Technical Scorecard (Auto)",
-    "hf_settings_title": "Hugging Face & Environment Settings",
-    "hf_settings_desc": "Saved in settings.json and automatically remembered on future launches.",
-    "hf_token_label": "Hugging Face Token (HF_TOKEN)",
-    "hf_token_placeholder": "hf_...",
+    "hf_settings_title": "Hugging Face Access Token & Environment Settings",
+    "hf_settings_desc": "Create a 'Read' token at Hugging Face → Settings → Access Tokens (huggingface.co/settings/tokens) and paste it below. Saved in settings.json and applied immediately without restart.",
+    "hf_token_label": "Hugging Face Access Token (Read-Only · HF_TOKEN)",
+    "hf_token_placeholder": "hf_... (from HF Access Tokens)",
+    "hf_token_name_label": "Token Label (Optional)",
+    "hf_token_name_placeholder": "e.g. Personal Read-Only",
+    "hf_token_add": "Add Token",
+    "hf_tokens_list_title": "Saved Tokens",
+    "hf_tokens_empty": "No saved tokens yet",
+    "hf_token_activate": "Set Active",
+    "show": "Show",
+    "hide": "Hide",
+    "hf_help_title": "How to get an Access Token? (Step-by-step Read-Only guide)",
+    "hf_help_link": "Open Tokens Page",
+    "hf_help_s1": "Sign in to huggingface.co and open Settings → Access Tokens.",
+    "hf_help_s2": "Click \"+ Create new token\"; choose the \"Read\" tab or under Fine-grained pick Presets → \"Read-Only\" (Write / Full Access is not needed).",
+    "hf_help_s3": "Name the token (e.g. ehvoice-read), create it, and copy the hf_... key shown once.",
+    "hf_help_s4": "Paste it above (use Show/Hide to verify) and click Save. Stored locally in settings.json only; applies immediately without restart.",
     "hf_token_saved": "Saved",
     "hf_token_unset": "Not set",
     "hf_token_clear": "Clear Token",
@@ -347,23 +366,22 @@
           ]
         },
         {
-          "title": "1. Get a Hugging Face Token (HF_TOKEN)",
+          "title": "1. Get a Hugging Face Access Token (Read-Only)",
           "items": [
             "Create a free account and sign in at huggingface.co.",
-            "Open Profile → Settings → Access Tokens (or huggingface.co/settings/tokens).",
-            "Click \"Create new token\", select \"Read\", name it (e.g. voice-studio), and generate.",
-            "Copy the hf_... token and keep it private."
+            "Open Profile → Settings → Access Tokens (huggingface.co/settings/tokens).",
+            "Click \"+ Create new token\"; select the \"Read\" tab or under \"Fine-grained\" click Presets → \"Read-Only\" (Download models and datasets).",
+            "For safety, do not select \"Write\" or \"Full Access\" — Read-Only is all you need to download models.",
+            "Name the token (e.g. ehvoice-read), generate it, and copy the hf_... key shown once. Keep it private."
           ]
         },
         {
-          "title": "2. Add the Key to Your System",
+          "title": "2. Save the Access Token in EHvoice Settings (Recommended)",
           "items": [
-            "Windows (Permanent - GUI): Search \"Environment Variables\" → click \"Environment Variables...\" → under User variables click \"New...\" → Name: HF_TOKEN, Value: hf_... → OK.",
-            "Windows (PowerShell session): $env:HF_TOKEN=\"hf_YOUR_TOKEN\"",
-            "Windows (CMD session): set HF_TOKEN=hf_YOUR_TOKEN",
-            "macOS / Linux: export HF_TOKEN=\"hf_YOUR_TOKEN\" (append to ~/.bashrc or ~/.zshrc to persist).",
-            "To hide Windows symlink warnings, add HF_HUB_DISABLE_SYMLINKS_WARNING with value 1.",
-            "Restart the server window after making changes."
+            "Open System → Hugging Face Access Token & Environment Settings from the left menu.",
+            "Paste your hf_... key into \"Hugging Face Access Token (Read-Only · HF_TOKEN)\" (use the Show / Hide button to verify).",
+            "You can also set a custom cache folder (e.g. D:\\hf_cache) and Hide Windows Symlink Warning in the same card.",
+            "Click Save. Stored locally in settings.json (ignored by Git), shown masked in the UI, and applied immediately to all downloads without restarting."
           ]
         },
         {
@@ -434,17 +452,16 @@
           "items": [
             "Open huggingface.co/settings/tokens in your browser.",
             "Click \"New token\", choose \"Read\", and copy the token.",
-            "Search Windows for \"Environment Variables\" and open it.",
-            "Add a new variable: Name HF_TOKEN, Value your copied token.",
-            "Restart the app window and click Retry."
+            "Open System → Hugging Face & Environment Settings from the left menu.",
+            "Paste your token into \"Hugging Face Token (HF_TOKEN)\" and click Save.",
+            "Return to Model Selection and click Retry (no restart needed)."
           ]
         },
         {
           "title": "2. Windows Symlink Warning",
           "items": [
             "This is not a crash; Windows copies files instead of linking, using extra disk space.",
-            "To hide it: Environment Variables → New: Name HF_HUB_DISABLE_SYMLINKS_WARNING, Value 1.",
-            "Restart the app."
+            "To hide it, go to System → Hugging Face & Environment Settings → set Hide Windows Symlink Warning to On and click Save."
           ]
         },
         {
@@ -677,12 +694,120 @@
     "model_not_downloaded": "Download the model first",
     "download_in_progress": "Another download is already running",
     "download_error": "Download failed",
-    "rate_limit": "Hugging Face rate limit (429). Set HF_TOKEN.",
-    "auth_error": "Access denied (401/403). Check HF_TOKEN.",
+    "rate_limit": "Hugging Face rate limit (429). Save HF_TOKEN under System → Hugging Face & Environment Settings.",
+    "auth_error": "Access denied (401/403). Check HF_TOKEN under System → Hugging Face & Environment Settings.",
     "network_error": "Network connection failed. Please retry.",
     "runtime_not_installed": "Python runtime package for this model is not installed",
     "invalid_model_dir": "Valid model folder required (config.json + weights)",
     "invalid_gender": "Invalid gender selection",
-    "base_model_readonly": "Base model is read-only and cannot be modified"
+    "base_model_readonly": "Base model is read-only and cannot be modified",
+    "feature_disabled": "This feature is disabled in Settings",
+    "transcript_confirmation_required": "Please review and confirm the transcript before saving",
+    "asr_error": "Transcription (ASR) failed"
+  },
+  "features": {
+    "title": "Quality Pipeline & Feature Flags",
+    "subtitle": "Disabled layers do not execute or allocate memory. Changes are saved immediately.",
+    "summary": "{active}/{total} active",
+    "on": "Active",
+    "off": "Off",
+    "labels": {
+      "feature_asr_enabled": "ASR Transcription Module",
+      "feature_pre_denoise": "Pre-Processing Denoise & Dereverb",
+      "feature_pre_vad_chunk": "Smart Silence Trim & 3–10s Chunking",
+      "feature_pre_loudness_norm": "Loudness Normalization (-20 dB LUFS)",
+      "feature_asr_alignment": "ASR Alignment & Manual Approval Gate",
+      "feature_text_norm": "Smart Text Normalization (Numbers, Currency, Abbr.)",
+      "feature_post_dsp": "Post-Generation Studio DSP (80 Hz HPF, EQ, Comp, De-esser)",
+      "feature_post_neural_enhance": "Optional Neural Enhancer (VoiceFixer / AudioSR)"
+    },
+    "descs": {
+      "feature_asr_enabled": "Enables or disables the 3 ASR transcription models.",
+      "feature_pre_denoise": "Cleans audio with Demucs / DeepFilterNet (or spectral fallback) before cloning.",
+      "feature_pre_vad_chunk": "Uses Silero VAD (or energy fallback) to trim silence and split into 3–10s chunks.",
+      "feature_pre_loudness_norm": "Standardizes mono 24 kHz audio at balanced -20 dB LUFS.",
+      "feature_asr_alignment": "Flags noisy/mismatched segments and requires manual confirmation before saving.",
+      "feature_text_norm": "Expands currencies, years, and abbreviations and splits long sentences at breath points.",
+      "feature_post_dsp": "Polishes each speech chunk without altering [pause: Xs] digital silences.",
+      "feature_post_neural_enhance": "Off by default for low-VRAM safety; falls back to CPU or skips when VRAM is limited."
+    }
+  },
+  "asr": {
+    "section_title": "Transcription (ASR) Models",
+    "section_subtitle": "On ≤ 6 GB VRAM, ASR and TTS never stay on GPU simultaneously. Output is never auto-saved without approval.",
+    "disabled_notice": "ASR module is disabled in Settings. Enable it under System → Quality Pipeline.",
+    "speed": "Speed",
+    "accuracy": "Accuracy",
+    "memory": "Memory Need",
+    "usage": "Recommended Use",
+    "languages": "Languages",
+    "fallback_ready": "Fallback engine ready",
+    "low_mem_fast": "Low Memory / Fast",
+    "low_latency": "Low Latency / Fast",
+    "tiers": {
+      "fast": "Fast",
+      "very_fast": "Very Fast",
+      "ultra_fast": "Ultra Fast",
+      "high": "High",
+      "very_high": "Very High"
+    },
+    "status_disabled": "Disabled",
+    "asr_usage_crisper": "Default verbatim transcription (keeps pauses/disfluencies, <4 GB VRAM)",
+    "asr_usage_small": "Stable hybrid CPU/GPU option (Low Memory / Fast)",
+    "asr_usage_parakeet": "Fast punctuated, timestamped transcription (25 languages incl. TR)"
+  },
+  "devices": {
+    "auto": "Auto (Recommended)",
+    "cuda": "NVIDIA GPU Acceleration",
+    "mps": "Apple Metal (macOS only)",
+    "cpu": "Processor (CPU)"
+  },
+  "workflow": {
+    "step1": "1. Add Audio",
+    "step2": "2. Transcribe & Confirm",
+    "step3": "3. Generate / Download",
+    "transcribe_btn": "Transcribe",
+    "transcribing": "Transcribing...",
+    "draft_label": "Draft Transcript (Pre-filled — editable)",
+    "draft_placeholder": "Transcription output appears here. Review and edit before saving.",
+    "confirm_label": "I reviewed the transcript and approve saving it to the profile",
+    "flagged_badge": "{count} segment(s) flagged",
+    "all_clean_badge": "All segments clean",
+    "go_studio_btn": "Step 3: Generate in Studio",
+    "vram_freed": "VRAM protected",
+    "not_saved_note": "Auto-save is off — saved only after your confirmation.",
+    "flag_empty_text": "Empty text",
+    "flag_low_confidence": "Low confidence",
+    "flag_low_snr": "High noise",
+    "flag_pace_mismatch": "Pace mismatch",
+    "pipe_text_norm": "Text Norm.",
+    "pipe_post_dsp": "Studio DSP",
+    "pipe_neural": "Neural Enh."
+  },
+  "transcribe": {
+    "title": "Audio Transcription",
+    "subtitle": "ASR models run independently from TTS: convert .wav, .mp3, or microphone recordings into written text, optionally match an existing voice profile, or save as a new profile.",
+    "input_title": "Audio Source (.wav, .mp3, Microphone)",
+    "upload_label": "Upload audio file",
+    "upload_hint": "WAV, MP3, M4A, OGG, FLAC, WEBM",
+    "clear_file": "Clear",
+    "model_label": "ASR Model",
+    "manage_models": "Manage",
+    "output_title": "Written Text Output",
+    "output_placeholder": "Upload audio and click Transcribe. The editable transcript will appear here.",
+    "download_txt": "Download .txt",
+    "download_srt": "Download .srt",
+    "send_studio": "Send to TTS Studio",
+    "segments_title": "Timestamped Segments",
+    "profile_title": "Voice Profile (Match / Save)",
+    "matched_hint": "This audio matched an existing voice profile. You can use it in the studio or enhance it with this recording.",
+    "match_similarity": "{pct}% match",
+    "use_for_enhance": "Enhance This Profile",
+    "mode_new_profile": "New Profile",
+    "mode_existing_profile": "Add to Existing Profile",
+    "save_profile_btn": "Save Profile",
+    "words": "words",
+    "done": "Transcription completed",
+    "cached_ready_opt": "Whisper Large v3 Turbo (Ready · Cached)"
   }
 }

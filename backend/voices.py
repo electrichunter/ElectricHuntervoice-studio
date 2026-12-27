@@ -351,11 +351,15 @@ def _add_samples(
     any_split = False
     total_created = 0
     total_skipped = 0
+    flags = config.get_feature_flags()
+    last_pipeline: dict[str, Any] = {}
     for src in paths:
-        chunks, info = audio.split_and_preprocess(src)
+        chunks, info = audio.split_and_preprocess(src, flags=flags)
         if info.get("auto_split"):
             any_split = True
         total_skipped += int(info.get("chunks_skipped") or 0)
+        if info.get("pipeline"):
+            last_pipeline = dict(info["pipeline"])
         chunk_ref = assign_ref if len(chunks) == 1 else None
         for wav, quality in chunks:
             while (samples_dir / f"{next_idx:03d}.wav").exists():
@@ -378,6 +382,7 @@ def _add_samples(
         "chunks_created": total_created,
         "chunks_skipped": total_skipped,
         "chunk_seconds": int(audio.CHUNK_SECONDS),
+        "pipeline": last_pipeline,
     }
 
 
@@ -488,12 +493,16 @@ def create_voice(
     language: str = "tr",
     gender: str = "male",
     ref_text: str | None = None,
+    transcript_confirmed: bool | None = None,
 ) -> dict[str, Any]:
     clean_name = (name or "").strip()
     if not clean_name:
         raise ValueError("name_required")
     if not file_paths:
         raise audio.AudioError("no_audio", "No audio files uploaded")
+    flags = config.get_feature_flags()
+    if flags.get("feature_asr_alignment", True) and transcript_confirmed is False:
+        raise ValueError("transcript_confirmation_required")
 
     lang = _normalize_lang(language)
     gen = _normalize_gender(gender)
@@ -617,15 +626,109 @@ def create_from_model(
     return _public_meta(meta, vd)
 
 
+def _audio_fingerprint(wav: np.ndarray, sr: int) -> np.ndarray | None:
+    """Compute a lightweight 64-dim L2-normalized log-spectrum fingerprint (CPU only, zero VRAM)."""
+    arr = np.asarray(wav, dtype=np.float32).reshape(-1)
+    if arr.size < int(0.5 * sr):
+        return None
+    rms = float(np.sqrt(np.mean(arr * arr)))
+    if rms < 1e-4:
+        return None
+    target_sr = 16000
+    work = audio.resample(arr, sr, target_sr) if sr != target_sr else arr
+    if work.size < 512:
+        return None
+
+    from scipy import signal as sp_signal
+
+    freqs, _t, zxx = sp_signal.stft(work, fs=target_sr, nperseg=512, noverlap=256)
+    power = (np.abs(zxx) ** 2).astype(np.float64) + 1e-12
+    log_p = np.log10(power)
+
+    n_bands = 32
+    edges = np.geomspace(80.0, min(7500.0, target_sr * 0.48), num=n_bands + 1)
+    band_means: list[float] = []
+    band_stds: list[float] = []
+    for i in range(n_bands):
+        mask = (freqs >= edges[i]) & (freqs < edges[i + 1])
+        if not np.any(mask):
+            nearest = int(np.argmin(np.abs(freqs - 0.5 * (edges[i] + edges[i + 1]))))
+            vals = log_p[nearest : nearest + 1, :]
+        else:
+            vals = log_p[mask, :]
+        band_means.append(float(np.mean(vals)))
+        band_stds.append(float(np.std(vals)))
+
+    vec = np.asarray(band_means + band_stds, dtype=np.float32)
+    # Center mean component so absolute loudness differences don't dominate similarity
+    vec[:n_bands] -= float(np.mean(vec[:n_bands]))
+    norm = float(np.linalg.norm(vec))
+    if norm < 1e-6:
+        return None
+    return vec / norm
+
+
+def match_voice_profile(
+    wav: np.ndarray,
+    sr: int,
+    min_similarity: float = 0.65,
+) -> dict[str, Any] | None:
+    """Match an audio clip against existing voice profiles via lightweight acoustic similarity.
+
+    Returns public profile metadata only (never exposes internal_* or anchor speaker).
+    """
+    q_fp = _audio_fingerprint(wav, sr)
+    if q_fp is None:
+        return None
+
+    best_sim = -1.0
+    best_voice: dict[str, Any] | None = None
+    for v in list_voices():
+        if not v.get("has_reference"):
+            continue
+        try:
+            ref_path = get_reference_path(v["id"])
+            ref_wav, ref_sr = sf.read(str(ref_path), dtype="float32")
+            if ref_wav.ndim > 1:
+                ref_wav = audio.to_mono(ref_wav)
+            ref_fp = _audio_fingerprint(ref_wav, int(ref_sr))
+            if ref_fp is None:
+                continue
+            sim = float(np.dot(q_fp, ref_fp))
+            if sim > best_sim:
+                best_sim = sim
+                best_voice = v
+        except Exception:
+            continue
+
+    if best_voice is None or best_sim < min_similarity:
+        return None
+
+    conf = "high" if best_sim >= 0.88 else ("medium" if best_sim >= 0.75 else "low")
+    return {
+        "id": best_voice["id"],
+        "name": best_voice["name"],
+        "similarity": round(best_sim, 3),
+        "similarity_pct": int(round(max(0.0, min(1.0, best_sim)) * 100.0)),
+        "confidence": conf,
+        "language": best_voice.get("language", "tr"),
+        "gender": best_voice.get("gender", "male"),
+    }
+
+
 def enhance_voice(
     voice_id: str,
     file_paths: list[Path],
     ref_text: str | None = None,
+    transcript_confirmed: bool | None = None,
 ) -> dict[str, Any]:
     vd = _voice_dir(voice_id)
     config.assert_not_base_path(vd)
     if not file_paths:
         raise audio.AudioError("no_audio", "No audio files uploaded")
+    flags = config.get_feature_flags()
+    if flags.get("feature_asr_alignment", True) and transcript_confirmed is False:
+        raise ValueError("transcript_confirmation_required")
 
     meta = _load_meta(vd)
     before = dict(meta.get("quality") or {})
