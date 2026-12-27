@@ -2,7 +2,7 @@
 
 > **Proje:** **EHvoice (BETA)** — %100 Yerel Ses Klonlama, Metin Okuma (TTS) & Ses Deşifre (ASR) Stüdyosu  
 > **Geliştirici:** Ömer Faruk Uysal (**ElectricHunter**) · `ouysal155@gmail.com`  
-> **GitHub:** `https://github.com/KULLANICI_ADIN/ElectricHuntervoice-studio`  
+> **GitHub:** `https://github.com/electrichunter/ElectricHuntervoice-studio`  
 > **Lisans:** Özel Kaynak Görünür Lisans (`LICENSE`) — *Ücretsiz & sınırsız kullanım serbest; değiştirme/fork/dağıtım yazılı izne tabidir.*
 
 ---
