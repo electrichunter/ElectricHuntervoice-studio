@@ -1,5 +1,9 @@
 # EHvoice (BETA)
 
+> **Kurulum ve Tanıtım Videosu (YouTube):** [https://www.youtube.com/watch?v=qN2xSHFwns4](https://www.youtube.com/watch?v=qN2xSHFwns4)
+>
+> [![EHvoice (BETA) Kurulum ve Tanıtım Videosu](https://img.youtube.com/vi/qN2xSHFwns4/maxresdefault.jpg)](https://www.youtube.com/watch?v=qN2xSHFwns4)
+
 Kaynak görünür (Source-Available), %100 yerel çalışan ses klonlama, metin okuma (TTS) ve ses deşifre (ASR) stüdyosu.  
 Geliştirici: **Ömer Faruk Uysal (ElectricHunter)** · [ouysal155@gmail.com](mailto:ouysal155@gmail.com)
 
